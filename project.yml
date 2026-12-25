@@ -20,7 +20,21 @@ targets:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
         INFOPLIST_KEY_UILaunchStoryboardName: ""
         GENERATE_INFOPLIST_FILE: true
+        FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
     capabilities: { GameCenter: true, InAppPurchase: true }
+    # Kotlin Multiplatform shared core (Route A): the Run Script phase builds
+    # shared.framework via Gradle on every Xcode build, then links it.
+    # Swift imports it as `import shared`.
+    preBuildScripts:
+      - name: Build shared Kotlin framework
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT"
+          export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
+          ./gradlew :shared:embedAndSignAppleFrameworkForXcode
+    dependencies:
+      - framework: shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)/shared.framework
+        embed: false   # static framework, nothing to embed
 schemes:
   GameShell:
     build: { targets: { GameShell: all } }
