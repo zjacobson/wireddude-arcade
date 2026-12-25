@@ -21,10 +21,13 @@ targets:
     platform: iOS
     sources:
       - path: GameShell
-        excludes: ["Games/**", "GameShell.entitlements"]
+        excludes: ["Games/**", "*.entitlements"]
       - path: GameShell/Games
         type: folder           # folder reference: relative assets + vendored libs resolve offline
     settings:
+      configs:
+        Debug: { CODE_SIGN_ENTITLEMENTS: GameShell/GameShellDebug.entitlements }
+        Release: { CODE_SIGN_ENTITLEMENTS: GameShell/GameShell.entitlements }
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.wireddude.games.arcade
         INFOPLIST_KEY_DisplayName: "WiredDude Arcade"
@@ -33,8 +36,7 @@ targets:
         GENERATE_INFOPLIST_FILE: true
         FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
     capabilities: { GameCenter: true, InAppPurchase: true }
-    entitlements:
-      path: GameShell/GameShell.entitlements
+    # Entitlements wired per configuration in settings.configs above.
     # Kotlin Multiplatform shared core (Route A): the Run Script phase builds
     # shared.framework via Gradle on every Xcode build, then links it.
     # Swift imports it as `import shared`.
