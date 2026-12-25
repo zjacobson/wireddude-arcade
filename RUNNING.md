@@ -66,3 +66,12 @@ see `KOTLIN.md`. Verify them on ANY machine with a JDK, no Mac needed:
 Studio sync; the same tests were verified against the Kotlin 2.1.20 compiler
 on Linux at delivery). The iOS framework is produced on the Mac by Gradle's
 Xcode task and consumed by the thin Swift shell.
+
+## Git hooks (one-time setup per clone)
+
+    git config core.hooksPath hooks
+
+After that, any `git pull` or branch switch that changes `project.yml`
+runs `xcodegen generate` automatically (post-merge / post-checkout hooks
+in `hooks/`). Without this, remember to regenerate manually whenever
+project.yml changes.

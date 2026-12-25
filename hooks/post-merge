@@ -1,0 +1,11 @@
+#!/bin/sh
+# Regenerate the Xcode project after a pull/merge that touched project.yml,
+# so nobody has to remember `xcodegen generate` (or debug stale-project errors).
+if git diff-tree -r --name-only --no-commit-id ORIG_HEAD HEAD 2>/dev/null | grep -qx "project.yml"; then
+    if command -v xcodegen >/dev/null 2>&1; then
+        echo "[hook] project.yml changed -> xcodegen generate"
+        xcodegen generate
+    else
+        echo "[hook] project.yml changed but xcodegen not installed (brew install xcodegen)"
+    fi
+fi
