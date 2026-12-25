@@ -89,9 +89,30 @@ struct ContentView: View {
         HStack { Text(game.title); Spacer(); Text(game.networkBadge).font(.caption).foregroundStyle(.secondary); playLink(game) }
     }
     private func playLink(_ game: Catalog.Game) -> some View {
-        NavigationLink("Play") {
-            WebGameView(game: game).environmentObject(updates)
-                .ignoresSafeArea().navigationTitle(game.title)
-        }
+        NavigationLink("Play") { GameScreen(game: game).environmentObject(updates) }
+    }
+}
+
+
+/// Fullscreen game: no nav bar, no status bar, floating back button.
+struct GameScreen: View {
+    let game: Catalog.Game
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        WebGameView(game: game)
+            .ignoresSafeArea()
+            .toolbar(.hidden, for: .navigationBar)
+            .statusBarHidden(true)
+            .overlay(alignment: .topLeading) {
+                Button { dismiss() } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.headline)
+                        .padding(10)
+                        .background(.black.opacity(0.35), in: Circle())
+                        .foregroundStyle(.white)
+                }
+                .padding(.leading, 12)
+                .padding(.top, 8)
+            }
     }
 }

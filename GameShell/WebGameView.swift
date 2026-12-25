@@ -17,6 +17,12 @@ struct WebGameView: UIViewRepresentable {
         cfg.allowsInlineMediaPlayback = true
         cfg.mediaTypesRequiringUserActionForPlayback = []
         let bridge = WKUserScript(source: """
+          if (!document.querySelector('meta[name="viewport"]')) {
+            var m = document.createElement('meta');
+            m.name = 'viewport';
+            m.content = 'width=device-width, initial-scale=1.0, viewport-fit=cover';
+            document.head.appendChild(m);
+          }
           window.GameShell = {
             postScore: s => window.webkit.messageHandlers.gameShell.postMessage({type:'score', value: Number(s)||0}),
             unlockAchievement: id => window.webkit.messageHandlers.gameShell.postMessage({type:'achievement', value: String(id)}),
@@ -32,16 +38,27 @@ struct WebGameView: UIViewRepresentable {
         if game.needsInternet, let remote = URL(string: game.remoteURL) {
             web.load(URLRequest(url: remote))
         } else if let updated = updates.updatedCopy(for: game) {
-            web.loadFileURL(updated, allowingReadAccessTo: updated.deletingLastPathComponent())
+            loadLocal(web, fileURL: updated)
         } else if let bundled = Bundle.main.url(forResource: game.file.replacingOccurrences(of: ".html", with: ""),
                                                  withExtension: "html", subdirectory: "Games") {
-            web.loadFileURL(bundled, allowingReadAccessTo: bundled.deletingLastPathComponent())
+            loadLocal(web, fileURL: bundled)
         } else if let remote = URL(string: game.remoteURL) {
             web.load(URLRequest(url: remote))
         }
         return web
     }
     func updateUIView(_ uiView: WKWebView, context: Context) {}
+    /// Load a local game forcing UTF-8 (some games omit <meta charset>, which
+    /// otherwise renders arrows/emoji as mojibake). Base URL keeps relative
+    /// asset paths working.
+    private func loadLocal(_ web: WKWebView, fileURL: URL) {
+        if let data = try? Data(contentsOf: fileURL) {
+            web.load(data, mimeType: "text/html", characterEncodingName: "utf-8",
+                     baseURL: fileURL.deletingLastPathComponent())
+        } else {
+            web.loadFileURL(fileURL, allowingReadAccessTo: fileURL.deletingLastPathComponent())
+        }
+    }
     final class Coordinator: NSObject, WKScriptMessageHandler {
         let leaderboardID: String
         init(leaderboardID: String) { self.leaderboardID = leaderboardID }

@@ -21,7 +21,7 @@ targets:
     platform: iOS
     sources:
       - path: GameShell
-        excludes: ["Games/**"]
+        excludes: ["Games/**", "GameShell.entitlements"]
       - path: GameShell/Games
         type: folder           # folder reference: relative assets + vendored libs resolve offline
     settings:
@@ -33,6 +33,8 @@ targets:
         GENERATE_INFOPLIST_FILE: true
         FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
     capabilities: { GameCenter: true, InAppPurchase: true }
+    entitlements:
+      path: GameShell/GameShell.entitlements
     # Kotlin Multiplatform shared core (Route A): the Run Script phase builds
     # shared.framework via Gradle on every Xcode build, then links it.
     # Swift imports it as `import shared`.
