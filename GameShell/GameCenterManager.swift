@@ -9,7 +9,6 @@ final class GameCenterManager: NSObject, GKGameCenterControllerDelegate {
         GKLocalPlayer.local.authenticateHandler = { [weak self] vc, error in
             if let vc = vc { Self.topVC()?.present(vc, animated: true) }
             self?.isAuthenticated = GKLocalPlayer.local.isAuthenticated
-            if let error { print("[GameCenter] \(error.localizedDescription)") }
         }
     }
     func submit(score: Int, leaderboardID: String) {

@@ -30,6 +30,7 @@ targets:
         Release: { CODE_SIGN_ENTITLEMENTS: GameShell/GameShell.entitlements }
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.wireddude.games.arcade
+        DEVELOPMENT_TEAM: XLE9VEX3SJ   # Zak Jacobson personal team (free)
         INFOPLIST_KEY_DisplayName: "WiredDude Arcade"
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
         INFOPLIST_KEY_UILaunchStoryboardName: ""
