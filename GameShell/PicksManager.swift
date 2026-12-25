@@ -9,9 +9,15 @@ import SwiftUI
 final class PicksManager: ObservableObject {
     @Published private(set) var pickedSlugs: Set<String> = []
     private let key = "pickedGameSlugs"
+    /// True only when an iCloud account is actually signed in. Touching
+    /// NSUbiquitousKeyValueStore without one logs a SyncedDefaults
+    /// "No account" error on every launch and syncs nothing.
+    private var cloudAvailable: Bool { FileManager.default.ubiquityIdentityToken != nil }
     init() {
         let local = UserDefaults.standard.stringArray(forKey: key) ?? []
-        let cloud = NSUbiquitousKeyValueStore.default.array(forKey: key) as? [String] ?? []
+        let cloud = cloudAvailable
+            ? NSUbiquitousKeyValueStore.default.array(forKey: key) as? [String] ?? []
+            : []
         pickedSlugs = Set(local).union(cloud)
     }
     func hasPicked(_ game: Catalog.Game) -> Bool { pickedSlugs.contains(game.slug) }
@@ -29,6 +35,8 @@ final class PicksManager: ObservableObject {
     private func persist() {
         let arr = Array(pickedSlugs)
         UserDefaults.standard.set(arr, forKey: key)
-        let kv = NSUbiquitousKeyValueStore.default; kv.set(arr, forKey: key); kv.synchronize()
+        if cloudAvailable {
+            let kv = NSUbiquitousKeyValueStore.default; kv.set(arr, forKey: key); kv.synchronize()
+        }
     }
 }
