@@ -29,6 +29,8 @@ struct PickStoreView: View {
                                 .font(.headline)
                         }.padding(.vertical, 4)
                     }.buttonStyle(.bordered)
+                    .disabled(store.products[def.productId] == nil)
+                    .opacity(store.products[def.productId] == nil ? 0.5 : 1)
                 }
             }
             Text("Picks are permanent and stack. A pick is only spent when you unlock a game, and the app always asks first.")

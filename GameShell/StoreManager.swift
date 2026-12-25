@@ -30,8 +30,17 @@ final class StoreManager: ObservableObject {
 
     func loadProducts() async {
         let ids = Catalog.current.products.map(\.productId)
-        let found = (try? await Product.products(for: ids)) ?? []
-        products = Dictionary(uniqueKeysWithValues: found.map { ($0.id, $0) })
+        do {
+            let found = try await Product.products(for: ids)
+            products = Dictionary(uniqueKeysWithValues: found.map { ($0.id, $0) })
+            if found.isEmpty {
+                purchaseError = "No products returned for \(ids.joined(separator: ", ")). "
+                    + "In the simulator this means the StoreKit configuration file "
+                    + "isn't attached to the scheme (Edit Scheme > Run > Options)."
+            }
+        } catch {
+            purchaseError = "Couldn't load prices: \(error.localizedDescription)"
+        }
     }
     func purchase(_ productID: String) async {
         guard let product = products[productID] else { purchaseError = "Price still loading — try again in a moment."; return }

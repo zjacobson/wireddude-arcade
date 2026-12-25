@@ -56,7 +56,7 @@ schemes:
     build: { targets: { GameShell: all } }
     run:
       config: Debug
-      storeKitConfigurationFile: Games.storekit
+      storeKitConfigurationFile: GameShell/Games.storekit
       # Silence system-framework os_log spam in the console (WebContent
       # plist misses, PointerUI, etc. from the simulator runtime).
       # Our own print() output still shows. Remove to debug system issues.
