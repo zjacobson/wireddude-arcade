@@ -11,8 +11,14 @@ kotlin {
     jvmToolchain(17)
     androidTarget()
     jvm()                                   // unit tests run anywhere, incl. Linux CI — no Mac, no emulator
-    iosArm64()
-    iosSimulatorArm64()
+    // Framework binaries for the Swift shell. Without these the
+    // embedAndSignAppleFrameworkForXcode task does not exist.
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "shared"
+            isStatic = true
+        }
+    }
     sourceSets {
         commonMain.dependencies {
             implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
