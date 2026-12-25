@@ -8,6 +8,7 @@ plugins {
     id("com.android.library")
 }
 kotlin {
+    jvmToolchain(17)
     androidTarget()
     jvm()                                   // unit tests run anywhere, incl. Linux CI — no Mac, no emulator
     iosArm64()
@@ -27,4 +28,3 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }
 
-kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
