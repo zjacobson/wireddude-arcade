@@ -11,7 +11,7 @@ final class PicksManager: ObservableObject {
     private let key = "pickedGameSlugs"
     init() {
         let local = UserDefaults.standard.stringArray(forKey: key) ?? []
-        let cloud = NSUbiquitousKeyValueStore.default.stringArray(forKey: key) ?? []
+        let cloud = NSUbiquitousKeyValueStore.default.array(forKey: key) as? [String] ?? []
         pickedSlugs = Set(local).union(cloud)
     }
     func hasPicked(_ game: Catalog.Game) -> Bool { pickedSlugs.contains(game.slug) }
