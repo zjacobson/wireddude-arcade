@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "ELIZA 1966",
+  "bundleSlug": "eliza",
+  "gameFiles": [
+    "eliza.html"
+  ],
+  "gameTitles": [
+    "ELIZA 1966"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.eliza.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

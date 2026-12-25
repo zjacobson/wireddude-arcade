@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Neon Maze",
+  "bundleSlug": "neon-maze",
+  "gameFiles": [
+    "pac-man.html"
+  ],
+  "gameTitles": [
+    "Neon Maze"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.neonmaze.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

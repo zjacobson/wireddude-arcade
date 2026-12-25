@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Nova Invaders",
+  "bundleSlug": "nova-invaders",
+  "gameFiles": [
+    "space-invaders.html"
+  ],
+  "gameTitles": [
+    "Nova Invaders"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.novainvaders.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

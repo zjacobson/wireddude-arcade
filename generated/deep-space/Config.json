@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Deep Space Sim",
+  "bundleSlug": "deep-space",
+  "gameFiles": [
+    "deep-space-simulator.html"
+  ],
+  "gameTitles": [
+    "Deep Space Sim"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.deepspace.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

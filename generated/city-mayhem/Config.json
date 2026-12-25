@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "8-Bit City Mayhem",
+  "bundleSlug": "city-mayhem",
+  "gameFiles": [
+    "gta7.html"
+  ],
+  "gameTitles": [
+    "8-Bit City Mayhem"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.citymayhem.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

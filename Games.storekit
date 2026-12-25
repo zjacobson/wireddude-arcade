@@ -1,0 +1,50 @@
+{
+  "identifier": "B2C3D4E5",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "productID": "com.wireddude.games.arcade.picks10",
+      "type": "NonConsumable",
+      "displayPrice": "0.99",
+      "localizations": [
+        {
+          "locale": "en_US",
+          "displayName": "Pick 10",
+          "description": "Pick any 10 games from the catalog. Picks stack and never expire."
+        }
+      ]
+    },
+    {
+      "productID": "com.wireddude.games.arcade.picks20",
+      "type": "NonConsumable",
+      "displayPrice": "1.99",
+      "localizations": [
+        {
+          "locale": "en_US",
+          "displayName": "Pick 20",
+          "description": "Pick any 20 games from the catalog. Picks stack and never expire."
+        }
+      ]
+    },
+    {
+      "productID": "com.wireddude.games.arcade.allaccess",
+      "type": "NonConsumable",
+      "displayPrice": "3.99",
+      "localizations": [
+        {
+          "locale": "en_US",
+          "displayName": "All Access",
+          "description": "Unlock the entire catalog, including future games."
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "_storefront": "USA",
+    "_locale": "en_US"
+  },
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

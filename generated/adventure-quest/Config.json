@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "8-Bit Adventure Quest",
+  "bundleSlug": "adventure-quest",
+  "gameFiles": [
+    "zelda.html"
+  ],
+  "gameTitles": [
+    "8-Bit Adventure Quest"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.adventurequest.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

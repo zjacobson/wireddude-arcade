@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Solar System Explorer",
+  "bundleSlug": "solar-explorer",
+  "gameFiles": [
+    "solar-system-1.html"
+  ],
+  "gameTitles": [
+    "Solar System Explorer"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.solarexplorer.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

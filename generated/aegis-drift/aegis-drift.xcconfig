@@ -1,0 +1,2 @@
+PRODUCT_BUNDLE_IDENTIFIER = com.wireddude.games.aegisdrift
+INFOPLIST_KEY_DisplayName = Aegis Drift

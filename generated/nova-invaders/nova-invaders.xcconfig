@@ -1,0 +1,2 @@
+PRODUCT_BUNDLE_IDENTIFIER = com.wireddude.games.novainvaders
+INFOPLIST_KEY_DisplayName = Nova Invaders

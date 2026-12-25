@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "3D Cube Puzzle",
+  "bundleSlug": "cube-puzzle",
+  "gameFiles": [
+    "cube.html"
+  ],
+  "gameTitles": [
+    "3D Cube Puzzle"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.cubepuzzle.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

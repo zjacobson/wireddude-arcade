@@ -1,0 +1,1 @@
+Super 8-Bit Platformer. Plays fully offline. Game Center leaderboards. No ads, no tracking, no in-app purchases.

@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Treble Clef Trainer",
+  "bundleSlug": "treble-clef",
+  "gameFiles": [
+    "treble-clef-trainer.html"
+  ],
+  "gameTitles": [
+    "Treble Clef Trainer"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.trebleclef.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Cat Chaos Simulator",
+  "bundleSlug": "cat-chaos",
+  "gameFiles": [
+    "cat-simulator.html"
+  ],
+  "gameTitles": [
+    "Cat Chaos Simulator"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.catchaos.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Super 8-Bit Platformer",
+  "bundleSlug": "super-platformer",
+  "gameFiles": [
+    "smb.html"
+  ],
+  "gameTitles": [
+    "Super 8-Bit Platformer"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.superplatformer.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

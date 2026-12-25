@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Skybound Flight Sim",
+  "bundleSlug": "skybound",
+  "gameFiles": [
+    "flight-simulatorv2.html"
+  ],
+  "gameTitles": [
+    "Skybound Flight Sim"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.skybound.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

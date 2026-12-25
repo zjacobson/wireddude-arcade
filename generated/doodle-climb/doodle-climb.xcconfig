@@ -1,0 +1,2 @@
+PRODUCT_BUNDLE_IDENTIFIER = com.wireddude.games.doodleclimb
+INFOPLIST_KEY_DisplayName = Doodle Climb

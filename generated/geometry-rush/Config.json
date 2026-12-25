@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Geometry Rush",
+  "bundleSlug": "geometry-rush",
+  "gameFiles": [
+    "geometry-dash.html"
+  ],
+  "gameTitles": [
+    "Geometry Rush"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.geometryrush.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Solar System Explorer Offline",
+  "bundleSlug": "solar-explorer-offline",
+  "gameFiles": [
+    "solar-system-offline.html"
+  ],
+  "gameTitles": [
+    "Solar System Explorer Offline"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.solarexploreroffline.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

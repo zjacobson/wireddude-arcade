@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Solar System 3D Flyby",
+  "bundleSlug": "solar-flyby",
+  "gameFiles": [
+    "solar-system.html"
+  ],
+  "gameTitles": [
+    "Solar System 3D Flyby"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.solarflyby.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

@@ -1,0 +1,2 @@
+PRODUCT_BUNDLE_IDENTIFIER = com.wireddude.games.blockdrop
+INFOPLIST_KEY_DisplayName = Block Drop Puzzle

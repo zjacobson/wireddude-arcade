@@ -1,0 +1,19 @@
+# Xcode / Swift
+*.xcodeproj
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/
+fastlane/test_output/
+# OS / editors
+.DS_Store
+.swiftpm/
+
+local.properties
+.gradle/

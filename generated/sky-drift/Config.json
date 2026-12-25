@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Sky Drift Flight Sim",
+  "bundleSlug": "sky-drift",
+  "gameFiles": [
+    "flight-simulator.html"
+  ],
+  "gameTitles": [
+    "Sky Drift Flight Sim"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.skydrift.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

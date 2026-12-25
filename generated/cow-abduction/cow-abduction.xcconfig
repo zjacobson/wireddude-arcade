@@ -1,0 +1,2 @@
+PRODUCT_BUNDLE_IDENTIFIER = com.wireddude.games.cowabduction
+INFOPLIST_KEY_DisplayName = Cow Abduction

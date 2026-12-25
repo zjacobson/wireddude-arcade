@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "City Blocks 3D",
+  "bundleSlug": "city-blocks",
+  "gameFiles": [
+    "city.html"
+  ],
+  "gameTitles": [
+    "City Blocks 3D"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.cityblocks.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

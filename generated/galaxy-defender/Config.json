@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Galaxy Defender",
+  "bundleSlug": "galaxy-defender",
+  "gameFiles": [
+    "galaga.html"
+  ],
+  "gameTitles": [
+    "Galaxy Defender"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.galaxydefender.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

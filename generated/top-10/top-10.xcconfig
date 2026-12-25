@@ -1,0 +1,2 @@
+PRODUCT_BUNDLE_IDENTIFIER = com.wireddude.games.top10
+INFOPLIST_KEY_DisplayName = Top 10 Arcade Pack

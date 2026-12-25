@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Zen Garden",
+  "bundleSlug": "zen-garden",
+  "gameFiles": [
+    "zen-garden.html"
+  ],
+  "gameTitles": [
+    "Zen Garden"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.zengarden.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

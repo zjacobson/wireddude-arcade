@@ -1,0 +1,2 @@
+PRODUCT_BUNDLE_IDENTIFIER = com.wireddude.games.breakout
+INFOPLIST_KEY_DisplayName = Breakout Classic

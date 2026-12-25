@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Climate Arcade",
+  "bundleSlug": "climate-arcade",
+  "gameFiles": [
+    "global-warming.html"
+  ],
+  "gameTitles": [
+    "Climate Arcade"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.climatearcade.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

@@ -1,0 +1,55 @@
+import Foundation
+
+/// Live-catalog + game updates, no App Store release required.
+/// On launch (when online): fetch manifest.json from the games site.
+///  - A game in the catalog with a newer `modified` stamp is re-downloaded
+///    into Application Support/GameUpdates/ and WebGameView prefers that copy
+///    over the bundled one. Offline play is unaffected: bundled/last-downloaded
+///    copy is always there.
+///  - A game in the manifest that is NOT in the shipped catalog is surfaced
+///    via `discoveredGames` and treated as "functional-online" (labelled
+///    Needs internet) until a shipped catalog audit classifies it.
+/// Content updates only — this must never change the app's purpose or
+/// features in a way that would bypass App Review (Guideline 2.5.2 / 4.7).
+@MainActor
+final class UpdateManager: ObservableObject {
+    @Published private(set) var discoveredGames: [Catalog.Game] = []
+    private let manifestKey = "manifestModifiedByFile"
+    var updatesDir: URL {
+        let d = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("GameUpdates", isDirectory: true)
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        return d
+    }
+    func updatedCopy(for game: Catalog.Game) -> URL? {
+        let u = updatesDir.appendingPathComponent(game.file)
+        return FileManager.default.fileExists(atPath: u.path) ? u : nil
+    }
+    func checkForUpdates() async {
+        guard let url = URL(string: Catalog.current.manifestURL),
+              let (data, _) = try? await URLSession.shared.data(from: url),
+              let manifest = try? JSONDecoder().decode([ManifestEntry].self, from: data) else { return }
+        var stamps = UserDefaults.standard.dictionary(forKey: manifestKey) as? [String: Double] ?? [:]
+        let knownFiles = Set(Catalog.current.allGames.map(\.file))
+        var discovered: [Catalog.Game] = []
+        for entry in manifest {
+            if !knownFiles.contains(entry.name) {
+                discovered.append(Catalog.Game(slug: entry.name.replacingOccurrences(of: ".html", with: "").replacingOccurrences(of: "_", with: "-"),
+                    file: entry.name, title: entry.title, sourceTitle: entry.title, sizeKB: entry.size / 1024,
+                    remoteURL: "https://wireddude.github.io/ai-games/\(entry.name)",
+                    leaderboardId: "", network: "functional-online", ipRisk: true, bundledInV1: false))
+                continue
+            }
+            // Known game: re-download if the site copy is newer than ours.
+            if let prev = stamps[entry.name], prev >= entry.modified { continue }
+            if let gameURL = URL(string: "https://wireddude.github.io/ai-games/\(entry.name)"),
+               let (html, _) = try? await URLSession.shared.data(from: gameURL) {
+                try? html.write(to: updatesDir.appendingPathComponent(entry.name), options: .atomic)
+                stamps[entry.name] = entry.modified
+            }
+        }
+        UserDefaults.standard.set(stamps, forKey: manifestKey)
+        discoveredGames = discovered
+    }
+    private struct ManifestEntry: Decodable { let name: String; let title: String; let size: Int; let modified: Double }
+}

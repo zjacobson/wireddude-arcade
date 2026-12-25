@@ -1,0 +1,2 @@
+PRODUCT_BUNDLE_IDENTIFIER = com.wireddude.games.cubepuzzle
+INFOPLIST_KEY_DisplayName = 3D Cube Puzzle

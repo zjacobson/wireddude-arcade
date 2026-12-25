@@ -1,0 +1,43 @@
+{
+  "mode": "collection",
+  "displayName": "Top 10 Arcade Pack",
+  "bundleSlug": "top-10",
+  "gameFiles": [
+    "breakout.html",
+    "cat-simulator.html",
+    "cow.html",
+    "drawing-platformer.html",
+    "galaga.html",
+    "geometry-dash.html",
+    "pac-man.html",
+    "smb.html",
+    "space-invaders.html",
+    "tetris.html"
+  ],
+  "gameTitles": [
+    "Breakout Classic",
+    "Cat Chaos Simulator",
+    "Cow Abduction",
+    "Doodle Climb",
+    "Galaxy Defender",
+    "Geometry Rush",
+    "Neon Maze",
+    "Super 8-Bit Platformer",
+    "Nova Invaders",
+    "Block Drop Puzzle"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.breakout.highscore",
+    "com.wireddude.games.catchaos.highscore",
+    "com.wireddude.games.cowabduction.highscore",
+    "com.wireddude.games.doodleclimb.highscore",
+    "com.wireddude.games.galaxydefender.highscore",
+    "com.wireddude.games.geometryrush.highscore",
+    "com.wireddude.games.neonmaze.highscore",
+    "com.wireddude.games.superplatformer.highscore",
+    "com.wireddude.games.novainvaders.highscore",
+    "com.wireddude.games.blockdrop.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

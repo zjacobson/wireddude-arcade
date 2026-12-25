@@ -1,0 +1,2 @@
+PRODUCT_BUNDLE_IDENTIFIER = com.wireddude.games.cityblocks
+INFOPLIST_KEY_DisplayName = City Blocks 3D

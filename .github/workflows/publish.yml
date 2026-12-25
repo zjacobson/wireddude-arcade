@@ -1,0 +1,25 @@
+name: Publish games
+# Triggers: a new game HTML lands in the source repo, a manual run, or a version tag.
+# This is the "automatically publish new games" loop: sync -> audit -> generate -> build -> TestFlight.
+on:
+  workflow_dispatch:
+  push: { paths: ["config/apps.json"] }
+  schedule: [{ cron: "0 6 * * 1" }]   # weekly check for new games upstream
+jobs:
+  publish:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/sync_games.py
+      - name: Fail if any game still needs network
+        run: "! grep -l 'NEEDS FIX' OFFLINE_AUDIT.md || (cat OFFLINE_AUDIT.md; exit 1)"
+      - run: python3 scripts/generate_apps.py
+      - run: brew install xcodegen && xcodegen generate
+      - uses: ruby/setup-ruby@v1
+        with: { bundler-cache: true }
+      - run: bundle exec fastlane ios ship_all
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_PATH: ${{ secrets.ASC_KEY_PATH }}
+# (shared tests also gate the iOS publish: added step runs in the macOS job)

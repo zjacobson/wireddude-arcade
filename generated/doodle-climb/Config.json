@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Doodle Climb",
+  "bundleSlug": "doodle-climb",
+  "gameFiles": [
+    "drawing-platformer.html"
+  ],
+  "gameTitles": [
+    "Doodle Climb"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.doodleclimb.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

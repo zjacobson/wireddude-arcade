@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Cow Abduction",
+  "bundleSlug": "cow-abduction",
+  "gameFiles": [
+    "cow.html"
+  ],
+  "gameTitles": [
+    "Cow Abduction"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.cowabduction.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

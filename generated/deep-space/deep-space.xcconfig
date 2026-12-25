@@ -1,0 +1,2 @@
+PRODUCT_BUNDLE_IDENTIFIER = com.wireddude.games.deepspace
+INFOPLIST_KEY_DisplayName = Deep Space Sim

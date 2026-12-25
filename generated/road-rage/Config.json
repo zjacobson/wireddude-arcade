@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Road Rage Racer",
+  "bundleSlug": "road-rage",
+  "gameFiles": [
+    "road-rage.html"
+  ],
+  "gameTitles": [
+    "Road Rage Racer"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.roadrage.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

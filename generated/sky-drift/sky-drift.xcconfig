@@ -1,0 +1,2 @@
+PRODUCT_BUNDLE_IDENTIFIER = com.wireddude.games.skydrift
+INFOPLIST_KEY_DisplayName = Sky Drift Flight Sim

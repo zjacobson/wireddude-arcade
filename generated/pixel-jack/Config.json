@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Pixel Jack Blackjack",
+  "bundleSlug": "pixel-jack",
+  "gameFiles": [
+    "pixel_blackjack.html"
+  ],
+  "gameTitles": [
+    "Pixel Jack Blackjack"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.pixeljack.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

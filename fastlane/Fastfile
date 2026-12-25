@@ -1,0 +1,26 @@
+# Publishing automation — runs on a Mac / macOS CI runner only.
+# Auth: App Store Connect API key (ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_PATH), no Apple-ID password.
+# One-time setup per app: fastlane produce (creates the App Store Connect record + bundle ID)
+default_platform(:ios)
+platform :ios do
+  desc "Build + upload ONE variant: fastlane ios ship slug:breakout"
+  lane :ship do |opts|
+    slug = opts[:slug] or UI.user_error!("pass slug:")
+    api_key = app_store_connect_api_key(key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"], key_filepath: ENV["ASC_KEY_PATH"])
+    # generate_apps.py + XcodeGen materialise this variant's target/Config, then:
+    build_app(scheme: "GameShell-#{slug}", export_method: "app-store")
+    upload_to_testflight(api_key: api_key, skip_waiting_for_build_processing: true)
+    deliver(api_key: api_key, submit_for_review: false, force: true,
+            metadata_path: "./fastlane/metadata/#{slug}", skip_screenshots: false)
+  end
+  desc "Ship every variant in config/apps.json (singles + Top 10 + All Games)"
+  lane :ship_all do
+    require "json"
+    apps = JSON.parse(File.read("../config/apps.json"))
+    (apps["games"].map { |g| g["slug"] } + apps["bundles"].map { |b| b["slug"] }).each { |s| ship(slug: s) }
+  end
+  desc "Screenshots for every variant (simulator, automated)"
+  lane :shots do
+    capture_ios_screenshots(scheme: "GameShell-breakout")
+  end
+end

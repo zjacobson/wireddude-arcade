@@ -1,0 +1,16 @@
+{
+  "mode": "single",
+  "displayName": "Block Drop Puzzle",
+  "bundleSlug": "block-drop",
+  "gameFiles": [
+    "tetris.html"
+  ],
+  "gameTitles": [
+    "Block Drop Puzzle"
+  ],
+  "leaderboardIDs": [
+    "com.wireddude.games.blockdrop.highscore"
+  ],
+  "showAds": false,
+  "accentHex": "#FFD54A"
+}

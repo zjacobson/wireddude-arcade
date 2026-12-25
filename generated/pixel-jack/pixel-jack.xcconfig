@@ -1,0 +1,2 @@
+PRODUCT_BUNDLE_IDENTIFIER = com.wireddude.games.pixeljack
+INFOPLIST_KEY_DisplayName = Pixel Jack Blackjack

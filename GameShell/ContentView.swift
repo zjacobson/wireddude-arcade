@@ -1,0 +1,97 @@
+import SwiftUI
+
+/// Pick-your-own home. Free games play instantly. Catalog games show their
+/// network badge BEFORE a pick is spent; picking asks for confirmation and
+/// is permanent. Picked games move to "My Games".
+struct ContentView: View {
+    @StateObject private var store = StoreManager()
+    @StateObject private var picks = PicksManager()
+    @StateObject private var updates = UpdateManager()
+    @State private var showStore = false
+    @State private var pendingPick: Catalog.Game?
+    private let catalog = Catalog.current
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    HStack {
+                        Text("🎟️ Picks remaining").font(.headline)
+                        Spacer()
+                        Text(remainingText).font(.headline)
+                        Button("Get picks") { showStore = true }.buttonStyle(.borderedProminent)
+                    }
+                }
+                Section("Free — included") { ForEach(catalog.freeGames) { playRow($0) } }
+                if !picks.pickedSlugs.isEmpty {
+                    Section("My Games") {
+                        ForEach(catalog.catalogGames.filter { picks.hasPicked($0) }) { playRow($0) }
+                    }
+                }
+                Section("Catalog — pick your own") {
+                    ForEach(catalog.catalogGames.filter { !picks.hasPicked($0) }) { game in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(game.title)
+                                Text(game.networkBadge).font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            if store.hasAllAccess {
+                                playLink(game)
+                            } else {
+                                Button("Pick") {
+                                    if store.picksRemaining(picks: picks) > 0 { pendingPick = game } else { showStore = true }
+                                }.buttonStyle(.bordered)
+                            }
+                        }
+                    }
+                }
+                if !updates.discoveredGames.isEmpty {
+                    Section("New on the site — not yet audited") {
+                        ForEach(updates.discoveredGames) { game in
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(game.title); Text("🌐 Needs internet · new").font(.caption).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Text("Soon").font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle(catalog.app.displayName)
+            .toolbar {
+                Button("Restore") { Task { await store.restore() } }
+                Button("🏆") { GameCenterManager.shared.showLeaderboard() }
+            }
+        }
+        .environmentObject(store).environmentObject(picks).environmentObject(updates)
+        .task { await updates.checkForUpdates() }
+        .sheet(isPresented: $showStore) { PickStoreView().environmentObject(store).environmentObject(picks) }
+        .confirmationDialog("Unlock \(pendingPick?.title ?? "")?",
+            isPresented: Binding(get: { pendingPick != nil }, set: { if !$0 { pendingPick = nil } }),
+            presenting: pendingPick) { game in
+            Button("Use 1 pick — permanent") {
+                picks.pick(game); pendingPick = nil
+            }
+            Button("Cancel", role: .cancel) { pendingPick = nil }
+        } message: { game in
+            Text(game.needsInternet
+                 ? "This game needs an internet connection to play. This pick can't be undone."
+                 : "This pick can't be undone. \(game.networkBadge) — it plays from the app, no download needed at play time.")
+        }
+    }
+    private var remainingText: String {
+        let r = store.picksRemaining(picks: picks); return r == Int.max ? "∞ (All Access)" : "\(r)"
+    }
+    @ViewBuilder private func playRow(_ game: Catalog.Game) -> some View {
+        HStack { Text(game.title); Spacer(); Text(game.networkBadge).font(.caption).foregroundStyle(.secondary); playLink(game) }
+    }
+    private func playLink(_ game: Catalog.Game) -> some View {
+        NavigationLink("Play") {
+            WebGameView(game: game).environmentObject(updates)
+                .ignoresSafeArea().navigationTitle(game.title)
+        }
+    }
+}
