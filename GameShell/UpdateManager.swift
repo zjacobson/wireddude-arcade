@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 
 /// Live-catalog + game updates, no App Store release required.
 /// On launch (when online): fetch manifest.json from the games site.
