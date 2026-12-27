@@ -105,7 +105,7 @@ struct WebGameView: UIViewRepresentable {
 /// Per-game CSS/JS overrides from Patches.json, injected at load.
 /// Survives website game updates; see Patches.json for policy.
 enum GamePatches {
-    private struct Patch: Decodable { let css: String?; let js: String? }
+    private struct Patch: Decodable { let css: String?; let js: String?; let skipGeneric: Bool? }
     private static let all: [String: Patch] = {
         guard let url = Bundle.main.url(forResource: "Patches", withExtension: "json"),
               let data = try? Data(contentsOf: url),
@@ -114,8 +114,10 @@ enum GamePatches {
         return decoded
     }()
     static func patch(for slug: String) -> String? {
-        guard let p = all[slug] else { return nil }
+        let p = all[slug]
         var script = ""
+        if p?.skipGeneric != true, let generic = all["_all"]?.js { script += generic }
+        guard let p else { return script.isEmpty ? nil : script }
         if let css = p.css {
             let escaped = css.replacingOccurrences(of: "\\", with: "\\\\")
                              .replacingOccurrences(of: "`", with: "\\`")
