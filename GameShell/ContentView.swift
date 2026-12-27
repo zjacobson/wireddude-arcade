@@ -85,6 +85,7 @@ struct ContentView: View {
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
                 toast = next == .fork ? "Synced with fork (phone-fixes)" : "Back to upstream site"
                 Task {
+                    await GamePatches.refresh()
                     await updates.checkForUpdates()
                     try? await Task.sleep(for: .seconds(2.5))
                     toast = nil
@@ -109,7 +110,7 @@ struct ContentView: View {
             }
         }
         .environmentObject(store).environmentObject(picks).environmentObject(updates)
-        .task { await updates.checkForUpdates() }
+        .task { await GamePatches.refresh(); await updates.checkForUpdates() }
         .sheet(isPresented: $showStore) { PickStoreView().environmentObject(store).environmentObject(picks) }
         .alert("Unlock \(pendingPick?.title ?? "")?",
             isPresented: Binding(get: { pendingPick != nil }, set: { if !$0 { pendingPick = nil } }),

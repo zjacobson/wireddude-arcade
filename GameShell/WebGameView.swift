@@ -106,13 +106,32 @@ struct WebGameView: UIViewRepresentable {
 /// Survives website game updates; see Patches.json for policy.
 enum GamePatches {
     private struct Patch: Decodable { let css: String?; let js: String?; let skipGeneric: Bool? }
-    private static let all: [String: Patch] = {
+    /// Hot-swappable: fetched from the public fork branch so patch tweaks
+    /// don't need an app rebuild. Bundled copy is the offline fallback;
+    /// last fetched copy is cached in UserDefaults.
+    private static let remoteURL = URL(string:
+        "https://raw.githubusercontent.com/zjacobson/ai-games/phone-fixes/arcade-patches.json")!
+    private(set) static var all: [String: Patch] = {
+        if let cached = UserDefaults.standard.data(forKey: "patchesCache"),
+           let decoded = try? JSONDecoder().decode([String: Patch].self, from: cached) {
+            return decoded
+        }
         guard let url = Bundle.main.url(forResource: "Patches", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let decoded = try? JSONDecoder().decode([String: Patch].self, from: data)
         else { return [:] }
         return decoded
     }()
+    @MainActor static func refresh() async {
+        var req = URLRequest(url: remoteURL)
+        req.cachePolicy = .reloadIgnoringLocalCacheData
+        guard let (data, _) = try? await URLSession.shared.data(for: req),
+              let decoded = try? JSONDecoder().decode([String: Patch].self, from: data),
+              !decoded.isEmpty
+        else { return }
+        all = decoded
+        UserDefaults.standard.set(data, forKey: "patchesCache")
+    }
     static func patch(for slug: String) -> String? {
         let p = all[slug]
         var script = ""
