@@ -110,7 +110,7 @@ enum GamePatches {
     /// don't need an app rebuild. Bundled copy is the offline fallback;
     /// last fetched copy is cached in UserDefaults.
     private static let remoteURL = URL(string:
-        "https://raw.githubusercontent.com/zjacobson/ai-games/phone-fixes/arcade-patches.json")!
+        "https://raw.githubusercontent.com/zjacobson/ai-games/arcade-patches/arcade-patches.json")!
     private(set) static var all: [String: Patch] = {
         if let cached = UserDefaults.standard.data(forKey: "patchesCache"),
            let decoded = try? JSONDecoder().decode([String: Patch].self, from: cached) {
