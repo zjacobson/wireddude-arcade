@@ -5,6 +5,7 @@ import UIKit
 /// network badge BEFORE a pick is spent; picking asks for confirmation and
 /// is permanent. Picked games move to "My Games".
 struct ContentView: View {
+    private static var lastShake: TimeInterval = 0
     @StateObject private var store = StoreManager()
     @StateObject private var picks = PicksManager()
     @StateObject private var updates = UpdateManager()
@@ -78,6 +79,11 @@ struct ContentView: View {
             }
             .animation(.easeInOut(duration: 0.25), value: toast)
             .onReceive(NotificationCenter.default.publisher(for: .deviceShaken)) { _ in
+                // Debounce: motionEnded can fire more than once per shake,
+                // which toggled fork->upstream instantly ("always upstream").
+                let now = Date().timeIntervalSince1970
+                guard now - ContentView.lastShake > 1.5 else { return }
+                ContentView.lastShake = now
                 // Shake toggles upstream <-> fork and force-syncs games.
                 let next: GameSource = GameSource.current == .fork ? .upstream : .fork
                 GameSource.current = next
