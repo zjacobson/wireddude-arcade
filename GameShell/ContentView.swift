@@ -89,9 +89,9 @@ struct ContentView: View {
                 GameSource.current = next
                 updates.resetDownloads()
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
-                toast = next == .fork ? "Synced with fork (phone-fixes)" : "Back to upstream site"
                 Task {
                     await GamePatches.refresh()
+                    toast = (next == .fork ? "Synced with fork" : "Back to upstream") + " · \(GamePatches.all.count) patches"
                     await updates.checkForUpdates()
                     try? await Task.sleep(for: .seconds(2.5))
                     toast = nil
