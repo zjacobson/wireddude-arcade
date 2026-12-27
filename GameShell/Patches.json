@@ -17,6 +17,6 @@
   },
   "adventure-quest": {
     "note": "Touch controls stacked top-left: #dpad/#acts containers lack position:fixed, buttons fixed without coordinates. Anchor dpad bottom-left, actions bottom-right; hide keyboard help; bigger canvas.",
-    "css": "#dpad{position:fixed!important;display:grid!important;left:14px;bottom:14px}#acts{position:fixed!important;right:14px;bottom:14px}#acts .tb{position:static!important}#help{display:none!important}canvas{width:min(98vw,calc(94vh * 4 / 3))!important;max-height:94vh!important}#shell{padding:4px!important}#touch{z-index:50!important}#dpad{z-index:51!important;background:none!important}#acts{z-index:51!important;flex-direction:row!important}#dpad .tb{position:static!important}"
+    "css": "#dpad{position:fixed!important;display:grid!important;left:14px;bottom:14px}#acts{position:fixed!important;right:14px;bottom:14px}#acts .tb{position:static!important}#help{display:none!important}canvas{width:min(98vw,calc(94vh * 4 / 3))!important;max-height:94vh!important}#shell{padding:4px!important}#touch{z-index:50!important}#dpad{z-index:51!important;background:none!important}#acts{z-index:51!important;flex-direction:row!important}#dpad .tb{position:static!important}#dpad{width:140px!important;height:140px!important;left:14px!important;bottom:14px!important;z-index:999!important;visibility:visible!important;opacity:1!important}#dpad .tb{display:grid!important;visibility:visible!important;opacity:1!important;background:rgba(17,17,17,.75)!important;color:#f5e7b2!important;font-size:18px!important}"
   }
 }
