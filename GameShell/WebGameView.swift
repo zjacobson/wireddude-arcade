@@ -122,15 +122,24 @@ enum GamePatches {
         else { return [:] }
         return decoded
     }()
+    /// Short content hash of the active patch set, shown in the shake
+    /// toast so stale-cache vs new-publish is visible at a glance.
+    private(set) static var version: String = "bundled"
     @MainActor static func refresh() async {
         // Cache-bust: raw.githubusercontent CDN caches for minutes otherwise.
         let bust = URL(string: remoteURL.absoluteString + "?t=\(Int(Date().timeIntervalSince1970))")!
         var req = URLRequest(url: bust)
         req.cachePolicy = .reloadIgnoringLocalCacheData
+        let previous = version
         guard let (data, _) = try? await URLSession.shared.data(for: req),
               let decoded = try? JSONDecoder().decode([String: Patch].self, from: data),
               !decoded.isEmpty
-        else { return }
+        else { print("[patches] refresh failed, keeping \(previous)"); return }
+        // FNV-1a hash of the raw bytes: stable, short, changes on any edit.
+        var hash: UInt64 = 0xcbf29ce484222325
+        for byte in data { hash = (hash ^ UInt64(byte)) &* 0x100000001b3 }
+        version = String(format: "%06x", hash & 0xffffff)
+        print("[patches] \(previous) -> \(version) (\(decoded.count) patches)")
         all = decoded
         UserDefaults.standard.set(data, forKey: "patchesCache")
     }
