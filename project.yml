@@ -12,9 +12,12 @@ settings:
     TARGETED_DEVICE_FAMILY: "1,2"
     # Must stay NO: the Gradle Run Script phase needs network + ~/.gradle access,
     # which user script sandboxing blocks (standard KMP requirement).
+    DEVELOPMENT_TEAM: XLE9VEX3SJ   # Zak Jacobson personal team (free); project-level per Xcode recommendation
     ENABLE_USER_SCRIPT_SANDBOXING: "NO"
     STRING_CATALOG_GENERATE_SYMBOLS: "YES"
     ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: "YES"
+fileGroups:
+  - GameShell/Games.storekit
 targets:
   GameShell:
     type: application
@@ -30,7 +33,6 @@ targets:
         Release: { CODE_SIGN_ENTITLEMENTS: GameShell/GameShell.entitlements }
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.wireddude.games.arcade
-        DEVELOPMENT_TEAM: XLE9VEX3SJ   # Zak Jacobson personal team (free)
         INFOPLIST_KEY_DisplayName: "WiredDude Arcade"
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
         INFOPLIST_KEY_UILaunchStoryboardName: ""

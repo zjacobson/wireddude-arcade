@@ -3,46 +3,53 @@
   "nonRenewingSubscriptions": [],
   "products": [
     {
-      "productID": "com.wireddude.games.arcade.picks10",
-      "type": "NonConsumable",
       "displayPrice": "0.99",
+      "familyShareable": false,
       "localizations": [
         {
-          "locale": "en_US",
+          "description": "Pick any 10 games from the catalog. Picks stack and never expire.",
           "displayName": "Pick 10",
-          "description": "Pick any 10 games from the catalog. Picks stack and never expire."
+          "locale": "en_US"
         }
-      ]
+      ],
+      "productID": "com.wireddude.games.arcade.picks10",
+      "referenceName": "Pick 10",
+      "type": "NonConsumable"
     },
     {
-      "productID": "com.wireddude.games.arcade.picks20",
-      "type": "NonConsumable",
       "displayPrice": "1.99",
+      "familyShareable": false,
       "localizations": [
         {
-          "locale": "en_US",
+          "description": "Pick any 20 games from the catalog. Picks stack and never expire.",
           "displayName": "Pick 20",
-          "description": "Pick any 20 games from the catalog. Picks stack and never expire."
+          "locale": "en_US"
         }
-      ]
+      ],
+      "productID": "com.wireddude.games.arcade.picks20",
+      "referenceName": "Pick 20",
+      "type": "NonConsumable"
     },
     {
-      "productID": "com.wireddude.games.arcade.allaccess",
-      "type": "NonConsumable",
       "displayPrice": "3.99",
+      "familyShareable": false,
       "localizations": [
         {
-          "locale": "en_US",
+          "description": "Unlock the entire catalog, including future games.",
           "displayName": "All Access",
-          "description": "Unlock the entire catalog, including future games."
+          "locale": "en_US"
         }
-      ]
+      ],
+      "productID": "com.wireddude.games.arcade.allaccess",
+      "referenceName": "All Access",
+      "type": "NonConsumable"
     }
   ],
   "settings": {
-    "_storefront": "USA",
-    "_locale": "en_US"
+    "_locale": "en_US",
+    "_storefront": "USA"
   },
+  "subscriptionGroups": [],
   "version": {
     "major": 3,
     "minor": 0
