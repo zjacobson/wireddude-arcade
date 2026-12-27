@@ -23,7 +23,7 @@ Status values: `patched` (Patches.json) · `on fork` (phone-fixes branch) · `te
 | Aegis Drift | keyboard-instructions | — |
 | ASTEROIDS 1979 — Vector Space Arcade | keyboard-instructions | — |
 | Block Drop Puzzle | keyboard-instructions | — |
-| Breakout Classic | no-viewport, wide-canvas-capped(480px), keyboard-instructions | — |
+| Breakout Classic | in-canvas PRESS SPACE text, letterboxed portrait | on fork |
 | Cat Chaos Simulator | wide-canvas-capped(900px), keyboard-instructions, title+info-block | patched + on fork |
 | CENTIPEDE 1981 — Atari Arcade Tribute | keyboard-instructions | — |
 | Chess | fetch-failed(HTTP Error 503: Backend.max_conn reached) | — |
