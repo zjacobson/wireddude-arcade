@@ -39,18 +39,18 @@ struct WebGameView: UIViewRepresentable {
                 WKUserScript(source: patch, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         }
         if preview {
+            // Force an 800px layout viewport: the CRT is ~190pt wide, so
+            // the page renders at desktop width and scales down to fit.
             let previewScript = WKUserScript(source: """
               (function(){
+                var m = document.querySelector('meta[name="viewport"]');
+                if (!m) { m = document.createElement('meta'); m.name = 'viewport'; document.head.appendChild(m); }
+                m.content = 'width=800, initial-scale=1.0';
                 var s = document.createElement('style');
                 s.textContent = '#touch,.touch-controls{display:none!important}';
                 document.head.appendChild(s);
-                function fit(){
-                  var w = Math.max(document.documentElement.scrollWidth, 640);
-                  document.body.style.zoom = (window.innerWidth / w);
-                }
-                fit(); setTimeout(fit, 400); setTimeout(fit, 1200);
               })();
-            """, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
+            """, injectionTime: .atDocumentStart, forMainFrameOnly: true)
             cfg.userContentController.addUserScript(previewScript)
         }
         cfg.userContentController.add(context.coordinator, name: "gameShell")

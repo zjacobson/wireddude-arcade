@@ -79,6 +79,8 @@ struct CabinetView: View {
                         Button { step(-1) } label: { Image(systemName: "chevron.left.circle.fill").font(.title) }
                         VStack(spacing: 2) {
                             Text(game.title).font(.title2.weight(.bold)).foregroundStyle(.white)
+                                .lineLimit(2).multilineTextAlignment(.center)
+                                .frame(height: 58, alignment: .center)
                             Text(game.networkBadge).font(.caption).foregroundStyle(.white.opacity(0.7))
                         }
                         .frame(maxWidth: .infinity)
