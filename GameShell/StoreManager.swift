@@ -33,8 +33,15 @@ final class StoreManager: ObservableObject {
         do {
             // Diagnostic: .xcode means the local StoreKit config is active;
             // .sandbox/.production means the scheme file isn't being applied.
-            if let env = try? await AppStore.environment {
+            if let result = try? await AppTransaction.shared {
+                let env: AppStore.Environment
+                switch result {
+                case .verified(let t): env = t.environment
+                case .unverified(let t, _): env = t.environment
+                }
                 print("[StoreKit] environment: \(env)")
+            } else {
+                print("[StoreKit] no app transaction (local config likely not applied)")
             }
             let found = try await Product.products(for: ids)
             print("[StoreKit] requested \(ids), got \(found.map(\.id))")
