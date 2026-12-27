@@ -137,13 +137,15 @@ struct GameScreen: View {
                     Image(systemName: "chevron.left")
                         .font(.headline)
                         .frame(width: 44, height: 44)
-                        .background(.black.opacity(0.35), in: Circle())
-                        .foregroundStyle(.white)
+                        // Fade the colors, never the button's own opacity:
+                        // animating .opacity on the button killed its hit
+                        // testing after the fade (verified on device).
+                        .background(.black.opacity(backVisible ? 0.35 : 0.10), in: Circle())
+                        .foregroundStyle(.white.opacity(backVisible ? 1 : 0.35))
                         .contentShape(Circle())
                 }
                 .padding(.leading, 12)
                 .padding(.top, 8)
-                .opacity(backVisible ? 1 : 0.35)
                 .animation(.easeInOut(duration: 0.4), value: backVisible)
                 .zIndex(10)
             }
