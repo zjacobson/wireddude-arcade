@@ -31,7 +31,13 @@ final class StoreManager: ObservableObject {
     func loadProducts() async {
         let ids = Catalog.current.products.map(\.productId)
         do {
+            // Diagnostic: .xcode means the local StoreKit config is active;
+            // .sandbox/.production means the scheme file isn't being applied.
+            if let env = try? await AppStore.environment {
+                print("[StoreKit] environment: \(env)")
+            }
             let found = try await Product.products(for: ids)
+            print("[StoreKit] requested \(ids), got \(found.map(\.id))")
             products = Dictionary(uniqueKeysWithValues: found.map { ($0.id, $0) })
             if found.isEmpty {
                 purchaseError = "No products returned for \(ids.joined(separator: ", ")). "

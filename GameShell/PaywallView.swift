@@ -39,6 +39,7 @@ struct PickStoreView: View {
             if let e = store.purchaseError { Text(e).font(.footnote).foregroundStyle(.red) }
             Button("Done") { dismiss() }
         }.padding()
+        .task { await store.loadProducts() }   // retry on appear; first load may race scheme setup
     }
     private var remainingText: String {
         let r = store.picksRemaining(picks: picks); return r == Int.max ? "∞" : "\(r)"
