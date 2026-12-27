@@ -84,14 +84,14 @@ struct ContentView: View {
                 let now = Date().timeIntervalSince1970
                 guard now - ContentView.lastShake > 1.5 else { return }
                 ContentView.lastShake = now
-                // Shake toggles upstream <-> fork and force-syncs games.
-                let next: GameSource = GameSource.current == .fork ? .upstream : .fork
-                GameSource.current = next
+                // Shake syncs with the currently selected source (toolbar
+                // menu chooses upstream vs fork); it does not switch.
+                let next = GameSource.current
                 updates.resetDownloads()
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
                 Task {
                     await GamePatches.refresh()
-                    toast = (next == .fork ? "Synced with fork" : "Back to upstream") + " · \(GamePatches.all.count) patches"
+                    toast = "Synced with \(next == .fork ? "fork" : "upstream") · \(GamePatches.all.count) patches"
                     await updates.checkForUpdates()
                     try? await Task.sleep(for: .seconds(2.5))
                     toast = nil
