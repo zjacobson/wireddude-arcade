@@ -123,7 +123,9 @@ enum GamePatches {
         return decoded
     }()
     @MainActor static func refresh() async {
-        var req = URLRequest(url: remoteURL)
+        // Cache-bust: raw.githubusercontent CDN caches for minutes otherwise.
+        let bust = URL(string: remoteURL.absoluteString + "?t=\(Int(Date().timeIntervalSince1970))")!
+        var req = URLRequest(url: bust)
         req.cachePolicy = .reloadIgnoringLocalCacheData
         guard let (data, _) = try? await URLSession.shared.data(for: req),
               let decoded = try? JSONDecoder().decode([String: Patch].self, from: data),
