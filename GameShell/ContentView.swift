@@ -15,57 +15,31 @@ struct ContentView: View {
     @State private var toast: String?
     private let catalog = Catalog.current
 
+    @State private var loading = true
+    private var playableGames: [Catalog.Game] {
+        catalog.freeGames + catalog.catalogGames.filter { picks.hasPicked($0) || store.hasAllAccess }
+    }
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    HStack {
-                        Text("🎟️ Picks remaining").font(.headline)
-                        Spacer()
-                        Text(remainingText).font(.headline)
-                        Button("Get picks") { showStore = true }.buttonStyle(.borderedProminent)
+        ZStack {
+            NavigationStack {
+                TabView {
+                    CabinetView(games: playableGames)
+                        .tabItem { Label("Arcade", systemImage: "gamecontroller.fill") }
+                    CatalogGridView(games: catalog.allGames,
+                                    isPlayable: { playableGames.contains($0) },
+                                    onPick: { game in
+                                        if store.picksRemaining(picks: picks) > 0 { pendingPick = game }
+                                        else { showStore = true }
+                                    })
+                        .tabItem { Label("Catalog", systemImage: "square.grid.2x2.fill") }
+                }
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("🎟️ \(remainingText)") { showStore = true }
                     }
                 }
-                Section("Free — included") { ForEach(filtered(catalog.freeGames)) { playRow($0) } }
-                if !picks.pickedSlugs.isEmpty {
-                    Section("My Games") {
-                        ForEach(filtered(catalog.catalogGames.filter { picks.hasPicked($0) })) { playRow($0) }
-                    }
-                }
-                Section("Catalog — pick your own") {
-                    ForEach(filtered(catalog.catalogGames.filter { !picks.hasPicked($0) })) { game in
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(game.title)
-                                Text(game.networkBadge).font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            if store.hasAllAccess {
-                                playLink(game)
-                            } else {
-                                Button("Pick") {
-                                    if store.picksRemaining(picks: picks) > 0 { pendingPick = game } else { showStore = true }
-                                }.buttonStyle(.bordered)
-                            }
-                        }
-                    }
-                }
-                if !updates.discoveredGames.isEmpty {
-                    Section("New on the site — not yet audited") {
-                        ForEach(filtered(updates.discoveredGames)) { game in
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(game.title); Text("🌐 Needs internet · new").font(.caption).foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Text("Soon").font(.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                }
-            }
             .navigationTitle(catalog.app.displayName)
-            .searchable(text: $searchText, prompt: "Search games")
+            .navigationBarTitleDisplayMode(.inline)
             .overlay(alignment: .bottom) {
                 if let toast {
                     Text(toast)
@@ -91,7 +65,7 @@ struct ContentView: View {
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
                 Task {
                     await GamePatches.refresh()
-                    toast = "Synced with \(next == .fork ? "fork" : "upstream") · \(GamePatches.all.count) patches"
+                    toast = "Synced with \(next == .fork ? "fork" : "upstream") · \(GamePatches.all.count) patches \(GamePatches.version)"
                     await updates.checkForUpdates()
                     try? await Task.sleep(for: .seconds(2.5))
                     toast = nil
@@ -114,9 +88,17 @@ struct ContentView: View {
                 Button("Restore") { Task { await store.restore() } }
                 Button("🏆") { GameCenterManager.shared.showLeaderboard() }
             }
+            }
         }
         .environmentObject(store).environmentObject(picks).environmentObject(updates)
-        .task { await GamePatches.refresh(); await updates.checkForUpdates() }
+        .task {
+            async let a: Void = GamePatches.refresh()
+            async let b: Void = updates.checkForUpdates()
+            try? await Task.sleep(for: .seconds(1.6))
+            _ = await (a, b)
+            withAnimation { loading = false }
+        }
+        .overlay { if loading { LoadingView().transition(.opacity) } }
         .sheet(isPresented: $showStore) { PickStoreView().environmentObject(store).environmentObject(picks) }
         .alert("Unlock \(pendingPick?.title ?? "")?",
             isPresented: Binding(get: { pendingPick != nil }, set: { if !$0 { pendingPick = nil } }),
