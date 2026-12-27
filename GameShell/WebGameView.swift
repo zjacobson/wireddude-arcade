@@ -68,7 +68,7 @@ struct WebGameView: UIViewRepresentable {
         Task { @MainActor in
             if let (data, _) = try? await URLSession.shared.data(from: url) {
                 web.load(data, mimeType: "text/html", characterEncodingName: "utf-8",
-                         baseURL: URL(string: GameSource.current.baseURL))
+                         baseURL: URL(string: GameSource.current.baseURL) ?? url)
             } else {
                 web.load(URLRequest(url: url))
             }
