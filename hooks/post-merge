@@ -1,11 +1,13 @@
 #!/bin/sh
-# Regenerate the Xcode project after a pull/merge that touched project.yml,
-# so nobody has to remember `xcodegen generate` (or debug stale-project errors).
-if git diff-tree -r --name-only --no-commit-id ORIG_HEAD HEAD 2>/dev/null | grep -qx "project.yml"; then
+# Regenerate the Xcode project after a pull/merge that touched project.yml
+# or added/removed source files (XcodeGen globs sources at generate time,
+# so a new .swift file is invisible to Xcode until regeneration).
+changed=$(git diff-tree -r --name-status --no-commit-id ORIG_HEAD HEAD 2>/dev/null)
+if echo "$changed" | grep -q "project.yml" || echo "$changed" | grep -qE "^[AD].*GameShell/.*\.(swift|json|storekit|entitlements)$"; then
     if command -v xcodegen >/dev/null 2>&1; then
-        echo "[hook] project.yml changed -> xcodegen generate"
+        echo "[hook] project inputs changed -> xcodegen generate"
         xcodegen generate
     else
-        echo "[hook] project.yml changed but xcodegen not installed (brew install xcodegen)"
+        echo "[hook] project inputs changed but xcodegen not installed (brew install xcodegen)"
     fi
 fi
