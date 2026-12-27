@@ -36,7 +36,6 @@ targets:
         INFOPLIST_KEY_UILaunchStoryboardName: ""
         GENERATE_INFOPLIST_FILE: true
         FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
-    capabilities: { GameCenter: true, InAppPurchase: true }
     # Entitlements wired per configuration in settings.configs above.
     # Kotlin Multiplatform shared core (Route A): the Run Script phase builds
     # shared.framework via Gradle on every Xcode build, then links it.
@@ -56,7 +55,7 @@ schemes:
     build: { targets: { GameShell: all } }
     run:
       config: Debug
-      storeKitConfigurationFile: GameShell/Games.storekit
+      storeKitConfiguration: GameShell/Games.storekit
       # Silence system-framework os_log spam in the console (WebContent
       # plist misses, PointerUI, etc. from the simulator runtime).
       # Our own print() output still shows. Remove to debug system issues.
