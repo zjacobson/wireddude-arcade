@@ -9,6 +9,7 @@ struct ContentView: View {
     @StateObject private var updates = UpdateManager()
     @State private var showStore = false
     @State private var pendingPick: Catalog.Game?
+    @State private var searchText = ""
     private let catalog = Catalog.current
 
     var body: some View {
@@ -22,14 +23,14 @@ struct ContentView: View {
                         Button("Get picks") { showStore = true }.buttonStyle(.borderedProminent)
                     }
                 }
-                Section("Free — included") { ForEach(catalog.freeGames) { playRow($0) } }
+                Section("Free — included") { ForEach(filtered(catalog.freeGames)) { playRow($0) } }
                 if !picks.pickedSlugs.isEmpty {
                     Section("My Games") {
-                        ForEach(catalog.catalogGames.filter { picks.hasPicked($0) }) { playRow($0) }
+                        ForEach(filtered(catalog.catalogGames.filter { picks.hasPicked($0) })) { playRow($0) }
                     }
                 }
                 Section("Catalog — pick your own") {
-                    ForEach(catalog.catalogGames.filter { !picks.hasPicked($0) }) { game in
+                    ForEach(filtered(catalog.catalogGames.filter { !picks.hasPicked($0) })) { game in
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(game.title)
@@ -48,7 +49,7 @@ struct ContentView: View {
                 }
                 if !updates.discoveredGames.isEmpty {
                     Section("New on the site — not yet audited") {
-                        ForEach(updates.discoveredGames) { game in
+                        ForEach(filtered(updates.discoveredGames)) { game in
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(game.title); Text("🌐 Needs internet · new").font(.caption).foregroundStyle(.secondary)
@@ -61,6 +62,7 @@ struct ContentView: View {
                 }
             }
             .navigationTitle(catalog.app.displayName)
+            .searchable(text: $searchText, prompt: "Search games")
             .toolbar {
                 Button("Restore") { Task { await store.restore() } }
                 Button("🏆") { GameCenterManager.shared.showLeaderboard() }
@@ -69,7 +71,7 @@ struct ContentView: View {
         .environmentObject(store).environmentObject(picks).environmentObject(updates)
         .task { await updates.checkForUpdates() }
         .sheet(isPresented: $showStore) { PickStoreView().environmentObject(store).environmentObject(picks) }
-        .confirmationDialog("Unlock \(pendingPick?.title ?? "")?",
+        .alert("Unlock \(pendingPick?.title ?? "")?",
             isPresented: Binding(get: { pendingPick != nil }, set: { if !$0 { pendingPick = nil } }),
             presenting: pendingPick) { game in
             Button("Use 1 pick — permanent") {
@@ -81,6 +83,10 @@ struct ContentView: View {
                  ? "This game needs an internet connection to play. This pick can't be undone."
                  : "This pick can't be undone. \(game.networkBadge) — it plays from the app, no download needed at play time.")
         }
+    }
+    private func filtered(_ games: [Catalog.Game]) -> [Catalog.Game] {
+        searchText.isEmpty ? games
+            : games.filter { $0.title.localizedCaseInsensitiveContains(searchText) }
     }
     private var remainingText: String {
         let r = store.picksRemaining(picks: picks); return r == Int.max ? "∞ (All Access)" : "\(r)"
@@ -98,8 +104,10 @@ struct ContentView: View {
 struct GameScreen: View {
     let game: Catalog.Game
     @Environment(\.dismiss) private var dismiss
+    @State private var backVisible = true
     var body: some View {
         WebGameView(game: game)
+            .background(Color.black)
             .ignoresSafeArea()
             .toolbar(.hidden, for: .navigationBar)
             .statusBarHidden(true)
@@ -113,6 +121,12 @@ struct GameScreen: View {
                 }
                 .padding(.leading, 12)
                 .padding(.top, 8)
+                .opacity(backVisible ? 1 : 0.18)
+                .animation(.easeInOut(duration: 0.4), value: backVisible)
+            }
+            .task {
+                try? await Task.sleep(for: .seconds(3))
+                backVisible = false
             }
     }
 }

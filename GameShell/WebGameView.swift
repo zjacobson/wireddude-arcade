@@ -33,7 +33,10 @@ struct WebGameView: UIViewRepresentable {
         cfg.userContentController.addUserScript(bridge)
         cfg.userContentController.add(context.coordinator, name: "gameShell")
         let web = WKWebView(frame: .zero, configuration: cfg)
-        web.scrollView.bounces = false; web.isOpaque = false
+        web.scrollView.bounces = false
+        web.isOpaque = true
+        web.backgroundColor = .black
+        web.scrollView.backgroundColor = .black
 
         if game.needsInternet, let remote = URL(string: game.remoteURL) {
             web.load(URLRequest(url: remote))
