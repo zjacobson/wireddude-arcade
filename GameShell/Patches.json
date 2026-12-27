@@ -13,6 +13,6 @@
   },
   "skybound": {
     "note": "HUD panels overflow portrait phone (instrument + objective wider than screen, right panel cut off). Shrink panels, taller stick pad for pitch travel.",
-    "css": ".instrument{width:150px!important;padding:9px 10px!important}.readout strong{font-size:15px!important}.right-hud{width:122px!important;right:10px!important}.left-hud{left:10px!important}.objective{padding:8px!important}.objective-note{display:none!important}.stick-base{height:112px!important;width:min(52vw,210px)!important}.heading-panel{width:min(240px,56vw)!important}"
+    "css": ".instrument{width:150px!important;padding:9px 10px!important}.readout strong{font-size:15px!important}.right-hud{width:122px!important;right:10px!important}.left-hud{left:10px!important}.objective{padding:8px!important}.objective-note{display:none!important}.stick-base{height:112px!important;width:min(52vw,210px)!important}.heading-panel{width:min(240px,56vw)!important}@media (orientation:landscape){.left-hud{left:12px!important;bottom:150px!important}.instrument{width:170px!important}.right-hud{right:12px!important;bottom:150px!important;width:150px!important}}"
   }
 }

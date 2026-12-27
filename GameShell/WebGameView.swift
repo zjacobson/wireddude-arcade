@@ -105,7 +105,7 @@ struct WebGameView: UIViewRepresentable {
 /// Per-game CSS/JS overrides from Patches.json, injected at load.
 /// Survives website game updates; see Patches.json for policy.
 enum GamePatches {
-    private struct Patch: Decodable { let css: String?; let js: String?; let skipGeneric: Bool? }
+    struct Patch: Decodable { let css: String?; let js: String?; let skipGeneric: Bool? }
     /// Hot-swappable: fetched from the public fork branch so patch tweaks
     /// don't need an app rebuild. Bundled copy is the offline fallback;
     /// last fetched copy is cached in UserDefaults.
