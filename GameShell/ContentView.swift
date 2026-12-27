@@ -133,7 +133,7 @@ struct GameScreen: View {
             .toolbar(.hidden, for: .navigationBar)
             .statusBarHidden(true)
             .overlay(alignment: .topLeading) {
-                Button { dismiss() } label: {
+                Button { print("[GameScreen] back tapped"); dismiss() } label: {
                     Image(systemName: "chevron.left")
                         .font(.headline)
                         .frame(width: 44, height: 44)
@@ -145,6 +145,7 @@ struct GameScreen: View {
                 .padding(.top, 8)
                 .opacity(backVisible ? 1 : 0.35)
                 .animation(.easeInOut(duration: 0.4), value: backVisible)
+                .zIndex(10)
             }
             .task { restartFade() }
     }
