@@ -54,7 +54,7 @@ Status values: `patched` (Patches.json) · `on fork` (phone-fixes branch) · `te
 | Treble Clef Trainer | keyboard-only-input | — |
 | Trench Run — Orbital Assault 3D | keyboard-instructions | — |
 | 3D Cube Puzzle | ok | — |
-| Apollo Horizon — Lunar Lander 3D | ok | — |
+| Apollo Horizon — Lunar Lander 3D | keyboard controls on start screen (play-test) | generic patch v2 |
 | Doodle Climb | ok | — |
 | FROGGER 1981 — Arcade Edition | ok | — |
 | GALAXIAN 1979 — Namco Arcade Tribute | ok | — |
