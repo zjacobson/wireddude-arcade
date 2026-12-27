@@ -68,6 +68,7 @@ struct ContentView: View {
                     ForEach(GameSource.allCases, id: \.self) { source in
                         Button {
                             GameSource.current = source
+                            updates.resetDownloads()
                             Task { await updates.checkForUpdates() }
                         } label: {
                             if GameSource.current == source {

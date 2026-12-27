@@ -26,6 +26,13 @@ final class UpdateManager: ObservableObject {
         let u = updatesDir.appendingPathComponent(game.file)
         return FileManager.default.fileExists(atPath: u.path) ? u : nil
     }
+    /// Drop downloaded copies + stamps so the next check re-downloads
+    /// everything. Needed when switching source, and when the fork branch
+    /// changes without its manifest stamps moving.
+    func resetDownloads() {
+        try? FileManager.default.removeItem(at: updatesDir)
+        UserDefaults.standard.removeObject(forKey: manifestKey)
+    }
     func checkForUpdates() async {
         guard let url = URL(string: GameSource.current.manifestURL),
               let (data, _) = try? await URLSession.shared.data(from: url),
