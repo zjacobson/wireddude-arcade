@@ -64,6 +64,18 @@ struct ContentView: View {
             .navigationTitle(catalog.app.displayName)
             .searchable(text: $searchText, prompt: "Search games")
             .toolbar {
+                Menu {
+                    ForEach(GameSource.allCases, id: \.self) { source in
+                        Button {
+                            GameSource.current = source
+                            Task { await updates.checkForUpdates() }
+                        } label: {
+                            if GameSource.current == source {
+                                Label(source.rawValue, systemImage: "checkmark")
+                            } else { Text(source.rawValue) }
+                        }
+                    }
+                } label: { Image(systemName: "server.rack") }
                 Button("Restore") { Task { await store.restore() } }
                 Button("🏆") { GameCenterManager.shared.showLeaderboard() }
             }

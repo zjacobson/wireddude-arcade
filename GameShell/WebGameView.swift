@@ -42,14 +42,14 @@ struct WebGameView: UIViewRepresentable {
         web.backgroundColor = .black
         web.scrollView.backgroundColor = .black
 
-        if game.needsInternet, let remote = URL(string: game.remoteURL) {
+        if game.needsInternet, let remote = URL(string: GameSource.current.rewrite(game.remoteURL)) {
             web.load(URLRequest(url: remote))
         } else if let updated = updates.updatedCopy(for: game) {
             loadLocal(web, fileURL: updated)
         } else if let bundled = Bundle.main.url(forResource: game.file.replacingOccurrences(of: ".html", with: ""),
                                                  withExtension: "html", subdirectory: "Games") {
             loadLocal(web, fileURL: bundled)
-        } else if let remote = URL(string: game.remoteURL) {
+        } else if let remote = URL(string: GameSource.current.rewrite(game.remoteURL)) {
             web.load(URLRequest(url: remote))
         }
         return web

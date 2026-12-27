@@ -15,7 +15,7 @@ import Combine
 @MainActor
 final class UpdateManager: ObservableObject {
     @Published private(set) var discoveredGames: [Catalog.Game] = []
-    private let manifestKey = "manifestModifiedByFile"
+    private var manifestKey: String { "manifestModifiedByFile-\(GameSource.current.rawValue)" }
     var updatesDir: URL {
         let d = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("GameUpdates", isDirectory: true)
@@ -27,7 +27,7 @@ final class UpdateManager: ObservableObject {
         return FileManager.default.fileExists(atPath: u.path) ? u : nil
     }
     func checkForUpdates() async {
-        guard let url = URL(string: Catalog.current.manifestURL),
+        guard let url = URL(string: GameSource.current.manifestURL),
               let (data, _) = try? await URLSession.shared.data(from: url),
               let manifest = try? JSONDecoder().decode([ManifestEntry].self, from: data) else { return }
         var stamps = UserDefaults.standard.dictionary(forKey: manifestKey) as? [String: Double] ?? [:]
@@ -37,13 +37,13 @@ final class UpdateManager: ObservableObject {
             if !knownFiles.contains(entry.name) {
                 discovered.append(Catalog.Game(slug: entry.name.replacingOccurrences(of: ".html", with: "").replacingOccurrences(of: "_", with: "-"),
                     file: entry.name, title: entry.title, sourceTitle: entry.title, sizeKB: entry.size / 1024,
-                    remoteURL: "https://wireddude.github.io/ai-games/\(entry.name)",
+                    remoteURL: GameSource.current.baseURL + entry.name,
                     leaderboardId: "", network: "functional-online", ipRisk: true, bundledInV1: false))
                 continue
             }
             // Known game: re-download if the site copy is newer than ours.
             if let prev = stamps[entry.name], prev >= entry.modified { continue }
-            if let gameURL = URL(string: "https://wireddude.github.io/ai-games/\(entry.name)"),
+            if let gameURL = URL(string: GameSource.current.baseURL + entry.name),
                let (html, _) = try? await URLSession.shared.data(from: gameURL) {
                 try? html.write(to: updatesDir.appendingPathComponent(entry.name), options: .atomic)
                 stamps[entry.name] = entry.modified
