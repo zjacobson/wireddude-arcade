@@ -14,5 +14,9 @@
   "skybound": {
     "note": "HUD panels overflow portrait phone (instrument + objective wider than screen, right panel cut off). Shrink panels, taller stick pad for pitch travel.",
     "css": ".instrument{width:150px!important;padding:9px 10px!important}.readout strong{font-size:15px!important}.right-hud{width:122px!important;right:10px!important}.left-hud{left:10px!important}.objective{padding:8px!important}.objective-note{display:none!important}.stick-base{height:112px!important;width:min(52vw,210px)!important}.heading-panel{width:min(240px,56vw)!important}@media (orientation:landscape){.left-hud{left:12px!important;bottom:150px!important}.instrument{width:170px!important}.right-hud{right:12px!important;bottom:150px!important;width:150px!important}}"
+  },
+  "adventure-quest": {
+    "note": "Touch controls stacked top-left: #dpad/#acts containers lack position:fixed, buttons fixed without coordinates. Anchor dpad bottom-left, actions bottom-right; hide keyboard help; bigger canvas.",
+    "css": "#dpad{position:fixed!important;display:grid!important;left:14px;bottom:14px}#acts{position:fixed!important;right:14px;bottom:14px}#acts .tb{position:static!important}#help{display:none!important}canvas{width:min(98vw,calc(94vh * 4 / 3))!important;max-height:94vh!important}#shell{padding:4px!important}"
   }
 }
