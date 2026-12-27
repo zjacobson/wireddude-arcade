@@ -1,0 +1,7 @@
+{
+  "_about": "Per-game CSS/JS overrides injected by the shell at load. These survive website updates (unlike edits to bundled game files, which UpdateManager overwrites). Use for app/phone presentation tweaks; real game bugs should be fixed upstream via PR to wireddude/ai-games and removed from here once merged.",
+  "cat-chaos": {
+    "note": "Hide title + keyboard instructions (meaningless on phone, shrink the game); canvas full width.",
+    "css": "h1, .info { display: none !important; } body { padding: 0 !important; justify-content: flex-start !important; } #gameCanvas { width: 100vw !important; max-width: 100vw !important; border: none !important; border-radius: 0 !important; }"
+  }
+}

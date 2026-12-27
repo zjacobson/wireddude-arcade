@@ -31,6 +31,10 @@ struct WebGameView: UIViewRepresentable {
           };
         """, injectionTime: .atDocumentStart, forMainFrameOnly: true)
         cfg.userContentController.addUserScript(bridge)
+        if let patch = GamePatches.patch(for: game.slug) {
+            cfg.userContentController.addUserScript(
+                WKUserScript(source: patch, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        }
         cfg.userContentController.add(context.coordinator, name: "gameShell")
         let web = WKWebView(frame: .zero, configuration: cfg)
         web.scrollView.bounces = false
@@ -78,5 +82,30 @@ struct WebGameView: UIViewRepresentable {
             default: break
             }
         }
+    }
+}
+
+
+/// Per-game CSS/JS overrides from Patches.json, injected at load.
+/// Survives website game updates; see Patches.json for policy.
+enum GamePatches {
+    private struct Patch: Decodable { let css: String?; let js: String? }
+    private static let all: [String: Patch] = {
+        guard let url = Bundle.main.url(forResource: "Patches", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let decoded = try? JSONDecoder().decode([String: Patch].self, from: data)
+        else { return [:] }
+        return decoded
+    }()
+    static func patch(for slug: String) -> String? {
+        guard let p = all[slug] else { return nil }
+        var script = ""
+        if let css = p.css {
+            let escaped = css.replacingOccurrences(of: "\\", with: "\\\\")
+                             .replacingOccurrences(of: "`", with: "\\`")
+            script += "const s=document.createElement('style');s.textContent=`\(escaped)`;document.head.appendChild(s);"
+        }
+        if let js = p.js { script += js }
+        return script.isEmpty ? nil : script
     }
 }
