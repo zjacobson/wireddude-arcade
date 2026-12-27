@@ -132,12 +132,7 @@ struct GameScreen: View {
             .toolbar(.hidden, for: .navigationBar)
             .statusBarHidden(true)
             .overlay(alignment: .topLeading) {
-                Button {
-                    // Faded: first tap just brings it back (and restarts the
-                    // fade timer); second tap exits. Prevents accidental
-                    // exits and "dead button" taps on a near-invisible target.
-                    if backVisible { dismiss() } else { backVisible = true; restartFade() }
-                } label: {
+                Button { dismiss() } label: {
                     Image(systemName: "chevron.left")
                         .font(.headline)
                         .frame(width: 44, height: 44)
@@ -147,7 +142,7 @@ struct GameScreen: View {
                 }
                 .padding(.leading, 12)
                 .padding(.top, 8)
-                .opacity(backVisible ? 1 : 0.18)
+                .opacity(backVisible ? 1 : 0.35)
                 .animation(.easeInOut(duration: 0.4), value: backVisible)
             }
             .task { restartFade() }
