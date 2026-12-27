@@ -133,7 +133,7 @@ struct GameScreen: View {
             .toolbar(.hidden, for: .navigationBar)
             .statusBarHidden(true)
             .overlay(alignment: .topLeading) {
-                Button { print("[GameScreen] back tapped"); dismiss() } label: {
+                Button { dismiss() } label: {
                     Image(systemName: "chevron.left")
                         .font(.headline)
                         .frame(width: 44, height: 44)

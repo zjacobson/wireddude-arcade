@@ -43,14 +43,14 @@ struct WebGameView: UIViewRepresentable {
         web.scrollView.backgroundColor = .black
 
         if game.needsInternet, let remote = URL(string: GameSource.current.rewrite(game.remoteURL)) {
-            web.load(URLRequest(url: remote))
+            loadRemote(web, url: remote)
         } else if let updated = updates.updatedCopy(for: game) {
             loadLocal(web, fileURL: updated)
         } else if let bundled = Bundle.main.url(forResource: game.file.replacingOccurrences(of: ".html", with: ""),
                                                  withExtension: "html", subdirectory: "Games") {
             loadLocal(web, fileURL: bundled)
         } else if let remote = URL(string: GameSource.current.rewrite(game.remoteURL)) {
-            web.load(URLRequest(url: remote))
+            loadRemote(web, url: remote)
         }
         return web
     }
@@ -58,6 +58,22 @@ struct WebGameView: UIViewRepresentable {
     /// Load a local game forcing UTF-8 (some games omit <meta charset>, which
     /// otherwise renders arrows/emoji as mojibake). Base URL keeps relative
     /// asset paths working.
+    /// Remote load. raw.githubusercontent.com serves .html as text/plain,
+    /// which WKWebView renders as source code — so for the fork source,
+    /// fetch the bytes and load them as HTML explicitly.
+    private func loadRemote(_ web: WKWebView, url: URL) {
+        guard url.host == "raw.githubusercontent.com" else {
+            web.load(URLRequest(url: url)); return
+        }
+        Task { @MainActor in
+            if let (data, _) = try? await URLSession.shared.data(from: url) {
+                web.load(data, mimeType: "text/html", characterEncodingName: "utf-8",
+                         baseURL: URL(string: GameSource.current.baseURL))
+            } else {
+                web.load(URLRequest(url: url))
+            }
+        }
+    }
     private func loadLocal(_ web: WKWebView, fileURL: URL) {
         if let data = try? Data(contentsOf: fileURL) {
             web.load(data, mimeType: "text/html", characterEncodingName: "utf-8",
