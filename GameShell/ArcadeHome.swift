@@ -125,8 +125,12 @@ struct CabinetView: View {
             let w = geo.size.width, h = geo.size.height
             ZStack {
                 Image("CabinetArt").resizable().scaledToFill()
+                // Render at desktop size, scale down into the CRT: games
+                // lay out for ~800px, the CRT is ~190pt wide.
                 WebGameView(game: game, preview: true)
                     .allowsHitTesting(false)
+                    .frame(width: 800, height: 800 * (h * 0.245) / (w * 0.49))
+                    .scaleEffect((w * 0.49) / 800)
                     .frame(width: w * 0.49, height: h * 0.245)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                     .position(x: w * 0.50, y: h * 0.367)
