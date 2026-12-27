@@ -47,3 +47,9 @@ GitHub Actions (`.github/workflows/android.yml`) runs all three on every push.
   machine / CI, Gradle runs the same code through testDebugUnitTest +
   assembleDebug).
 - ⏳ APK packaging: runs in CI (android.yml) or Android Studio.
+
+## Game patches policy
+Per-game phone-presentation overrides live in GameShell/Patches.json
+(CSS/JS injected at load; survives website updates). Real game bugs
+get fixed upstream via PR to wireddude/ai-games from a fork; remove
+the patch once merged. Android shell should apply the same Patches.json.
