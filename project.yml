@@ -35,7 +35,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.wireddude.games.arcade
         INFOPLIST_KEY_DisplayName: "WiredDude Arcade"
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
-        INFOPLIST_KEY_UILaunchStoryboardName: ""
+        INFOPLIST_KEY_UILaunchStoryboardName: "LaunchScreen"
         GENERATE_INFOPLIST_FILE: true
         FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
     # Entitlements wired per configuration in settings.configs above.

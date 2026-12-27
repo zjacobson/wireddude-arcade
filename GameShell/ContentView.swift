@@ -94,7 +94,7 @@ struct ContentView: View {
         .task {
             async let a: Void = GamePatches.refresh()
             async let b: Void = updates.checkForUpdates()
-            try? await Task.sleep(for: .seconds(1.6))
+            try? await Task.sleep(for: .seconds(2.6))
             _ = await (a, b)
             withAnimation { loading = false }
         }

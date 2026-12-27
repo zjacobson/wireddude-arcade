@@ -21,7 +21,8 @@ struct LoadingView: View {
     @State private var progress: CGFloat = 0
     var body: some View {
         ZStack {
-            Neon.bg.ignoresSafeArea()
+            Image("LaunchArt").resizable().scaledToFill().ignoresSafeArea()
+            Color.black.opacity(0.35).ignoresSafeArea()
             VStack(spacing: 18) {
                 Text("WIRED DUDE")
                     .font(.system(size: 40, weight: .black, design: .rounded))
@@ -116,57 +117,34 @@ struct CabinetView: View {
     }
 
     @ViewBuilder private func cabinet(_ game: Catalog.Game) -> some View {
-        VStack(spacing: 0) {
-            // Marquee
-            Text("WIRED DUDE ARCADE")
-                .font(.system(size: 20, weight: .black, design: .rounded))
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(LinearGradient(colors: [Neon.pink, Color.purple, Neon.cyan],
-                                           startPoint: .leading, endPoint: .trailing))
-            // CRT with live preview (attract mode, not interactive)
+        // Rendered cabinet art; live preview overlaid on its CRT region
+        // (measured fractions of the 1408x1760 art).
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
             ZStack {
-                Color.black
+                Image("CabinetArt").resizable().scaledToFill()
                 WebGameView(game: game)
                     .allowsHitTesting(false)
-                // Scanlines
+                    .frame(width: w * 0.49, height: h * 0.245)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .position(x: w * 0.50, y: h * 0.367)
                 Canvas { ctx, size in
                     var y: CGFloat = 0
                     while y < size.height {
                         ctx.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)),
-                                 with: .color(.black.opacity(0.25)))
+                                 with: .color(.black.opacity(0.22)))
                         y += 3
                     }
                 }
+                .frame(width: w * 0.49, height: h * 0.245)
+                .position(x: w * 0.50, y: h * 0.367)
                 .allowsHitTesting(false)
             }
-            .aspectRatio(4 / 3, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: 18))
-            .overlay(RoundedRectangle(cornerRadius: 18).stroke(Neon.cyan.opacity(0.6), lineWidth: 2))
-            .padding(14)
-            .background(Color(red: 0.08, green: 0.08, blue: 0.18))
-            // Control deck
-            HStack(spacing: 36) {
-                VStack(spacing: 0) {
-                    Circle().fill(Color.red).frame(width: 34, height: 34)
-                        .shadow(color: .red, radius: 6)
-                    Rectangle().fill(.gray).frame(width: 6, height: 22)
-                    Ellipse().fill(.black).frame(width: 52, height: 14)
-                }
-                Circle().fill(Color.yellow).frame(width: 44, height: 44)
-                    .shadow(color: .yellow, radius: 8)
-                Circle().fill(Neon.pink).frame(width: 44, height: 44)
-                    .shadow(color: Neon.pink, radius: 8)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
-            .background(Color(red: 0.05, green: 0.05, blue: 0.14))
         }
-        .clipShape(RoundedRectangle(cornerRadius: 22))
-        .overlay(RoundedRectangle(cornerRadius: 22).stroke(Neon.pink.opacity(0.5), lineWidth: 2))
+        .aspectRatio(1408 / 1760, contentMode: .fit)
+        .frame(maxHeight: 520)
         .shadow(color: Neon.pink.opacity(0.45), radius: 24)
-        .padding(.horizontal, 18)
+        .padding(.horizontal, 10)
         .id(game.slug)
     }
 }
