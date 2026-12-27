@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Pick-your-own home. Free games play instantly. Catalog games show their
 /// network badge BEFORE a pick is spent; picking asks for confirmation and
@@ -10,6 +11,7 @@ struct ContentView: View {
     @State private var showStore = false
     @State private var pendingPick: Catalog.Game?
     @State private var searchText = ""
+    @State private var toast: String?
     private let catalog = Catalog.current
 
     var body: some View {
@@ -63,6 +65,31 @@ struct ContentView: View {
             }
             .navigationTitle(catalog.app.displayName)
             .searchable(text: $searchText, prompt: "Search games")
+            .overlay(alignment: .bottom) {
+                if let toast {
+                    Text(toast)
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 16).padding(.vertical, 10)
+                        .background(.black.opacity(0.8), in: Capsule())
+                        .foregroundStyle(.white)
+                        .padding(.bottom, 60)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .animation(.easeInOut(duration: 0.25), value: toast)
+            .onReceive(NotificationCenter.default.publisher(for: .deviceShaken)) { _ in
+                // Shake toggles upstream <-> fork and force-syncs games.
+                let next: GameSource = GameSource.current == .fork ? .upstream : .fork
+                GameSource.current = next
+                updates.resetDownloads()
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                toast = next == .fork ? "Synced with fork (phone-fixes)" : "Back to upstream site"
+                Task {
+                    await updates.checkForUpdates()
+                    try? await Task.sleep(for: .seconds(2.5))
+                    toast = nil
+                }
+            }
             .toolbar {
                 Menu {
                     ForEach(GameSource.allCases, id: \.self) { source in
@@ -150,5 +177,17 @@ struct GameScreen: View {
                 .zIndex(10)
             }
             .task { restartFade() }
+    }
+}
+
+
+// MARK: - Shake to sync with fork
+extension Notification.Name { static let deviceShaken = Notification.Name("deviceShaken") }
+extension UIWindow {
+    open override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+        super.motionEnded(motion, with: event)
+        if motion == .motionShake {
+            NotificationCenter.default.post(name: .deviceShaken, object: nil)
+        }
     }
 }
