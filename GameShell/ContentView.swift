@@ -105,6 +105,14 @@ struct GameScreen: View {
     let game: Catalog.Game
     @Environment(\.dismiss) private var dismiss
     @State private var backVisible = true
+    @State private var fadeTask: Task<Void, Never>?
+    private func restartFade() {
+        fadeTask?.cancel()
+        fadeTask = Task {
+            try? await Task.sleep(for: .seconds(3))
+            if !Task.isCancelled { backVisible = false }
+        }
+    }
     var body: some View {
         WebGameView(game: game)
             .background(Color.black)
@@ -112,21 +120,24 @@ struct GameScreen: View {
             .toolbar(.hidden, for: .navigationBar)
             .statusBarHidden(true)
             .overlay(alignment: .topLeading) {
-                Button { dismiss() } label: {
+                Button {
+                    // Faded: first tap just brings it back (and restarts the
+                    // fade timer); second tap exits. Prevents accidental
+                    // exits and "dead button" taps on a near-invisible target.
+                    if backVisible { dismiss() } else { backVisible = true; restartFade() }
+                } label: {
                     Image(systemName: "chevron.left")
                         .font(.headline)
-                        .padding(10)
+                        .frame(width: 44, height: 44)
                         .background(.black.opacity(0.35), in: Circle())
                         .foregroundStyle(.white)
+                        .contentShape(Circle())
                 }
                 .padding(.leading, 12)
                 .padding(.top, 8)
                 .opacity(backVisible ? 1 : 0.18)
                 .animation(.easeInOut(duration: 0.4), value: backVisible)
             }
-            .task {
-                try? await Task.sleep(for: .seconds(3))
-                backVisible = false
-            }
+            .task { restartFade() }
     }
 }
