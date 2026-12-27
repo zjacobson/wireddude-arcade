@@ -10,5 +10,9 @@
   "chess": {
     "note": "Think panel toggles display none/flex, shrinking the flex board area and making the board jump after every move. Reserve its space permanently.",
     "css": "#think-panel { display: flex !important; visibility: hidden; height: 64px; } #think-panel.show { visibility: visible; }"
+  },
+  "skybound": {
+    "note": "HUD panels overflow portrait phone (instrument + objective wider than screen, right panel cut off). Shrink panels, taller stick pad for pitch travel.",
+    "css": ".instrument{width:150px!important;padding:9px 10px!important}.readout strong{font-size:15px!important}.right-hud{width:122px!important;right:10px!important}.left-hud{left:10px!important}.objective{padding:8px!important}.objective-note{display:none!important}.stick-base{height:112px!important;width:min(52vw,210px)!important}.heading-panel{width:min(240px,56vw)!important}"
   }
 }
