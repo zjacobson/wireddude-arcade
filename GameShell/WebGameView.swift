@@ -9,6 +9,9 @@ import WebKit
 /// JS bridge: GameShell.postScore(n) / gameOver(n) / unlockAchievement(id) / showLeaderboard()
 struct WebGameView: UIViewRepresentable {
     let game: Catalog.Game
+    /// Cabinet CRT preview: scale the page down to fit the small screen
+    /// and hide touch controls (attract mode, not playable here).
+    var preview: Bool = false
     @EnvironmentObject var updates: UpdateManager
 
     func makeCoordinator() -> Coordinator { Coordinator(leaderboardID: game.leaderboardId) }
@@ -34,6 +37,21 @@ struct WebGameView: UIViewRepresentable {
         if let patch = GamePatches.patch(for: game.slug) {
             cfg.userContentController.addUserScript(
                 WKUserScript(source: patch, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        }
+        if preview {
+            let previewScript = WKUserScript(source: """
+              (function(){
+                var s = document.createElement('style');
+                s.textContent = '#touch,.touch-controls{display:none!important}';
+                document.head.appendChild(s);
+                function fit(){
+                  var w = Math.max(document.documentElement.scrollWidth, 640);
+                  document.body.style.zoom = (window.innerWidth / w);
+                }
+                fit(); setTimeout(fit, 400); setTimeout(fit, 1200);
+              })();
+            """, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
+            cfg.userContentController.addUserScript(previewScript)
         }
         cfg.userContentController.add(context.coordinator, name: "gameShell")
         let web = WKWebView(frame: .zero, configuration: cfg)

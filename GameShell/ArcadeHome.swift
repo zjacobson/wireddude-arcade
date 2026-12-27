@@ -123,7 +123,7 @@ struct CabinetView: View {
             let w = geo.size.width, h = geo.size.height
             ZStack {
                 Image("CabinetArt").resizable().scaledToFill()
-                WebGameView(game: game)
+                WebGameView(game: game, preview: true)
                     .allowsHitTesting(false)
                     .frame(width: w * 0.49, height: h * 0.245)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -164,7 +164,15 @@ struct CatalogGridView: View {
             ScrollView {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 14),
                                     GridItem(.flexible(), spacing: 14)], spacing: 14) {
-                    ForEach(shown) { game in tile(game) }
+                    ForEach(shown) { game in
+                        if isPlayable(game) {
+                            NavigationLink { GameScreen(game: game) } label: { tile(game) }
+                                .buttonStyle(.plain)
+                        } else {
+                            Button { onPick(game) } label: { tile(game) }
+                                .buttonStyle(.plain)
+                        }
+                    }
                 }
                 .padding()
             }
@@ -196,13 +204,5 @@ struct CatalogGridView: View {
         .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 18))
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(Neon.cyan.opacity(0.25)))
         .contentShape(RoundedRectangle(cornerRadius: 18))
-        .onTapGesture { if !isPlayable(game) { onPick(game) } }
-        .background(
-            Group {
-                if isPlayable(game) {
-                    NavigationLink("") { GameScreen(game: game) }.opacity(0)
-                }
-            }
-        )
     }
 }
