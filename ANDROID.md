@@ -37,7 +37,13 @@ GitHub Actions (`.github/workflows/android.yml`) runs all three on every push.
 - No iCloud on Android: picks restore from Play purchase records +
   on-device storage (account-level sync is a Play Games snapshot, later).
 
-## Verification status (Dec 10, in the Linux sandbox)
+## Verification status
+- ✅ CI green since Dec 25, 2026 (shared tests + Android unit tests +
+  debug APK artifact on every push).
+- ⏳ Android shell does not yet apply Patches.json (parity TODO);
+  glam UI (cabinet/grid) is iOS-only so far.
+
+## Verification history (Dec 10, in the Linux sandbox)
 - ✅ Shared rules tests: pass (kotlinc harness, incl. the real 57-game catalog).
 - ✅ Android logic tests (LibraryModel scenarios): 10/10 pass.
 - ✅ **Full compile of all Android + shared Kotlin sources** against Android

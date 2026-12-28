@@ -1,77 +1,77 @@
-# Running the prototype — and how we iterate from here
+# Running WiredDude Arcade in the iOS Simulator
 
-## The short version
-This project lives in a **git repository**. The .zip is just a snapshot of that
-repo for your first run. After the first run, we stop passing zips around:
-you `git pull` my changes, I work from your build errors, and the same repo
-drives the automated App Store pipeline (GitHub Actions needs a repo anyway).
+## Step by step (first time)
 
-## First run (Mac required — iOS Simulator does not exist on Windows/Linux)
-Prereqs: macOS with **Xcode 16+** installed from the App Store, and Homebrew.
+1. **Install prerequisites** (one time):
+   - Xcode from the Mac App Store (then open it once and let it install
+     additional components).
+   - Homebrew from https://brew.sh if you don't have it.
+2. **Clone and set up:**
+   ```bash
+   git clone https://github.com/zjacobson/wireddude-arcade.git
+   cd wireddude-arcade
+   ./scripts/setup.sh
+   ```
+   `setup.sh` installs XcodeGen and Temurin JDK 17 (for the Kotlin
+   shared core), enables the git hooks, and generates
+   `GameShell.xcodeproj` from `project.yml`. The .xcodeproj is always
+   generated — never hand-edit it.
+3. **Open and run:**
+   ```bash
+   ./scripts/run.sh
+   ```
+   In Xcode: scheme **GameShell**, destination **any iPhone simulator**,
+   press **Run (⌘R)**.
+4. **First launch:** INSERT COIN loading screen, then the Arcade tab —
+   cabinet with a live preview of Breakout Classic in the CRT. Swipe or
+   use the arrows to browse playable games; PLAY launches fullscreen
+   (floating back button top-left, fades after 3s).
+5. **Catalog tab:** all 57 games. Tap a PICK tile to spend a pick
+   (confirmation first — picks are permanent), tap a PLAY tile to play.
+6. **Purchases:** fake money via `GameShell/Games.storekit` attached to
+   the scheme. 🎟️ counter (top-left) opens the pick store.
+   Debug → StoreKit → Manage Transactions resets/refunds test purchases.
+
+No Apple Developer Program membership is needed for any of this.
+A free personal team also runs it on your own iPhone (7-day expiry).
+
+## Day-to-day iteration
 
 ```bash
-unzip ios-game-shell-*.zip && cd ios-game-shell
-brew install xcodegen          # one-time: generates the .xcodeproj from project.yml
-xcodegen generate
-open GameShell.xcodeproj
+git pull          # hooks auto-run xcodegen when project.yml or sources change
+./scripts/run.sh  # or just press Run if Xcode is already open
 ```
-In Xcode:
-1. Top bar: scheme **GameShell**, destination **any iPhone simulator** (e.g. iPhone 16).
-2. Press **Run (▶)**. No Apple account, signing team, or App Store Connect
-   setup is needed for the Simulator.
-3. The app opens on the catalog: 3 free games play immediately.
-4. **Testing purchases:** the scheme attaches `Games.storekit`, so "Get picks"
-   shows Pick 10 ($0.99) / Pick 20 ($1.99) / All Access with fake money —
-   purchases complete instantly in the Simulator and picks can be spent.
-   (Xcode menu: Debug > StoreKit > Manage Transactions… to refund/reset while testing.)
 
-Game Center sign-in will prompt in the Simulator — you can cancel it; games still play.
+If Xcode says a file/type can't be found after a pull, run
+`xcodegen generate` once — new source files only enter the project at
+generation time. If the scheme changed on disk, quit and reopen Xcode.
 
-## If the first build errors (expected possibility — this code has never been compiled, this workspace is Linux)
-Copy the red errors from Xcode's issue navigator and paste them to Muse in
-this chat. Fixes come back as a new commit: you run `git pull`, then Run again.
-Do NOT hand-fix and forget to mention it — your copy and the repo must stay in sync.
+## Dev tools (remove before any store submission)
 
-## Making it a real GitHub repo (one-time, ~5 minutes, needs YOUR GitHub login)
-```bash
-cd ios-game-shell
-gh auth login                                   # or create the repo on github.com
-gh repo create wireddude-arcade --private --source=. --push
-# no gh? On github.com: New repository (private, no README), then:
-# git remote add origin https://github.com/<you>/wireddude-arcade.git
-# git push -u origin main
-```
-Use a **private** repo — the catalog includes trademark-flagged game titles
-in its audit fields; no reason for that to be public.
-Once it's on GitHub, tell Muse the repo URL. From then on: Muse commits and
-pushes fixes/features, you pull and run, and later we add the App Store
-Connect API key as repo secrets to switch on the publish workflow
-(`.github/workflows/publish.yml`).
+- **Shake to sync** (Simulator: Device → Shake, or ⌃⌘Z): refreshes
+  patches, clears downloaded game updates, re-fetches from the selected
+  source. Toast shows source + patch count + patch content hash —
+  compare the hash with the published one to confirm you have the latest.
+- **Source switcher** (toolbar server icon): upstream site vs fork
+  `phone-fixes` branch. Use fork to test game fixes before they merge.
+- **Patch hot-swap**: patch tweaks publish to the fork's
+  `arcade-patches` branch; shake to fetch — no rebuild needed.
+  (GitHub CDN caching is bypassed with a timestamp query.)
 
-## What's what
-| Path | What it is |
+## Troubleshooting
+
+| Symptom | Fix |
 |---|---|
-| `project.yml` | XcodeGen spec — the .xcodeproj is generated, never hand-edited |
-| `GameShell/*.swift` | The app (catalog, picks, StoreKit, Game Center, updates) |
-| `GameShell/Catalog.json` | The 57-game catalog (copy of `config/catalog.json`) |
-| `GameShell/Games/` | The 27 bundled games (the other 30 stream until bundled) |
-| `Games.storekit` | Fake store for Simulator purchase testing |
-| `scripts/` | sync_games.py (download + offline audit), generate_apps.py (legacy) |
-| `fastlane/`, `.github/` | Publishing automation (later phase) |
+| Black screen at launch | Launch screen cached: delete app from simulator, Run again |
+| "Cannot find X in scope" after pull | `xcodegen generate`, reopen Xcode |
+| StoreKit products don't load | Scheme must attach `Games.storekit` (project.yml does); check Debug → StoreKit |
+| Entitlement/signing errors | Select your personal team in Signing & Capabilities; team ID in project.yml is the author's |
+| Game preview cropped in CRT | Known per-game layout issue — see FIXES.md |
+| Gradle phase fails | JDK 17 required: `/usr/libexec/java_home -v 17`; script sandboxing must stay OFF in project.yml |
 
-## Kotlin shared core (`shared/`)
-The rules of the app (catalog, picks, updates) are Kotlin Multiplatform —
-see `KOTLIN.md`. Verify them on ANY machine with a JDK, no Mac needed:
-`./gradlew :shared:jvmTest` (Gradle wrapper arrives with the first Mac/Android
-Studio sync; the same tests were verified against the Kotlin 2.1.20 compiler
-on Linux at delivery). The iOS framework is produced on the Mac by Gradle's
-Xcode task and consumed by the thin Swift shell.
+## Android
 
-## Git hooks (one-time setup per clone)
-
-    git config core.hooksPath hooks
-
-After that, any `git pull` or branch switch that changes `project.yml`
-runs `xcodegen generate` automatically (post-merge / post-checkout hooks
-in `hooks/`). Without this, remember to regenerate manually whenever
-project.yml changes.
+Open the repo root in Android Studio, run `androidApp`, or
+`./gradlew :androidApp:assembleDebug` (JDK 17, SDK 35).
+CI (`.github/workflows/android.yml`) runs shared tests, Android unit
+tests, and builds a debug APK on every push. Details: `ANDROID.md`.

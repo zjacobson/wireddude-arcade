@@ -40,7 +40,9 @@ would still be hand-bridged.
    (JetBrains' idiomatic Swift export is still alpha), so the shared API is
    deliberately kept small and flat — data in, numbers/booleans out.
 
-## If Android ever happens
-Route A is the head start: the same `shared/` module drops into an Android
-app (Kotlin, Compose UI, a WebView, Play Billing) and the entire
-catalog/picks/update brain is already written and tested.
+## Android (happened Dec 10, 2026)
+The Android app exists (`androidApp/`, Compose + Play Billing) on this
+shared core — see ANDROID.md. The iOS framework binaries and Gradle
+Run Script phase are wired in project.yml; Swift does not `import shared`
+yet, so duplicated Swift logic still runs on iOS. Swapping it over is
+the next step.
