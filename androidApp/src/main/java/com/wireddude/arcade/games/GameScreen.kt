@@ -47,8 +47,26 @@ fun GameScreen(game: Game, model: LibraryModel, updatesDir: File, host: GameBrid
     AndroidView(modifier = Modifier.fillMaxSize(), factory = { context ->
         WebView(context).apply {
             settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
             settings.allowFileAccess = true
+            settings.allowContentAccess = true
+            @Suppress("DEPRECATION")
+            settings.allowFileAccessFromFileURLs = true
+            @Suppress("DEPRECATION")
+            settings.allowUniversalAccessFromFileURLs = true
+            settings.loadsImagesAutomatically = true
+            settings.useWideViewPort = true
+            settings.loadWithOverviewMode = true
             settings.mediaPlaybackRequiresUserGesture = false
+            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+            webViewClient = object : android.webkit.WebViewClient() {
+                override fun onReceivedError(view: android.webkit.WebView?, request: android.webkit.WebResourceRequest?, error: android.webkit.WebResourceError?) {
+                    android.util.Log.e("GameScreen", "load error ${error?.errorCode} ${error?.description} ${request?.url}")
+                }
+                override fun onPageFinished(view: android.webkit.WebView?, url: String?) {
+                    android.util.Log.i("GameScreen", "loaded $url title=${view?.title}")
+                }
+            }
             addJavascriptInterface(GameShellJsInterface(game, host), "GameShellAndroid")
             val bridgeJs = """
                 window.GameShell = {
