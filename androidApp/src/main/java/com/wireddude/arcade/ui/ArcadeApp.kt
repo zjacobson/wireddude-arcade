@@ -232,7 +232,7 @@ private fun CabinetCarousel(games: List<Game>, model: LibraryModel, updatesDir: 
                         .clip(RoundedCornerShape(8.dp)).background(Color.Black)
                 ) {
                     // Render at desktop size, scale down into the CRT.
-                    Box(Modifier.requiredSize(800.dp, 800.dp * crtH / crtW)
+                    Box(Modifier.requiredSize(800.dp, (800f * crtH.value / crtW.value).dp)
                         .graphicsLayer {
                             val s = crtW.value / 800f
                             scaleX = s; scaleY = s
