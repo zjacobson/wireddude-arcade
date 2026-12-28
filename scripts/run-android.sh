@@ -45,5 +45,5 @@ echo "==> Building + installing debug APK"
 ./gradlew :androidApp:installDebug
 
 echo "==> Launching"
-"$ADB" shell am start -n com.wireddude.games.arcade/.MainActivity
+"$ADB" shell am start -n com.wireddude.games.arcade/com.wireddude.arcade.MainActivity
 echo "Launched. Purchases use the fake store gateway (instant, free)."
