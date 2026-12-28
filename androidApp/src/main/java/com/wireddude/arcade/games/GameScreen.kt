@@ -63,6 +63,16 @@ fun GameScreen(game: Game, model: LibraryModel, updatesDir: File, host: GameBrid
             settings.mediaPlaybackRequiresUserGesture = false
             settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             webViewClient = object : android.webkit.WebViewClient() {
+                override fun onPageStarted(view: android.webkit.WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                    // Same viewport injection as iOS: without it, games
+                    // lay out at physical pixels (inner=1080) instead of
+                    // CSS pixels (inner=412) and render tiny/blank.
+                    view?.evaluateJavascript(
+                        "if(!document.querySelector('meta[name=viewport]')){" +
+                        "var m=document.createElement('meta');m.name='viewport';" +
+                        "m.content='width=device-width, initial-scale=1.0, viewport-fit=cover';" +
+                        "document.head.appendChild(m);}", null)
+                }
                 override fun onReceivedError(view: android.webkit.WebView?, request: android.webkit.WebResourceRequest?, error: android.webkit.WebResourceError?) {
                     android.util.Log.e("GameScreen", "load error ${error?.errorCode} ${error?.description} ${request?.url}")
                 }
