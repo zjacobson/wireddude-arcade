@@ -55,8 +55,11 @@ fun GameScreen(game: Game, model: LibraryModel, updatesDir: File, host: GameBrid
             @Suppress("DEPRECATION")
             settings.allowUniversalAccessFromFileURLs = true
             settings.loadsImagesAutomatically = true
-            settings.useWideViewPort = true
-            settings.loadWithOverviewMode = true
+            // NOT wide viewport: it forces a 980px layout width and the
+            // games render tiny/off-center. Device-width like iOS.
+            settings.useWideViewPort = false
+            settings.loadWithOverviewMode = false
+            setInitialScale(100)
             settings.mediaPlaybackRequiresUserGesture = false
             settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             webViewClient = object : android.webkit.WebViewClient() {
