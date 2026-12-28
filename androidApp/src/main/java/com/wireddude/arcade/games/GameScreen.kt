@@ -55,24 +55,15 @@ fun GameScreen(game: Game, model: LibraryModel, updatesDir: File, host: GameBrid
             @Suppress("DEPRECATION")
             settings.allowUniversalAccessFromFileURLs = true
             settings.loadsImagesAutomatically = true
-            // NOT wide viewport: it forces a 980px layout width and the
-            // games render tiny/off-center. Device-width like iOS.
-            settings.useWideViewPort = false
+            // Wide viewport ON enables <meta viewport> support; the meta
+            // itself (injected into the HTML below) sets device-width.
+            // Without the meta, layout is 980px; without wide viewport,
+            // layout is physical pixels (1080). Both wrong — need both.
+            settings.useWideViewPort = true
             settings.loadWithOverviewMode = false
-            setInitialScale(100)
             settings.mediaPlaybackRequiresUserGesture = false
             settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             webViewClient = object : android.webkit.WebViewClient() {
-                override fun onPageStarted(view: android.webkit.WebView?, url: String?, favicon: android.graphics.Bitmap?) {
-                    // Same viewport injection as iOS: without it, games
-                    // lay out at physical pixels (inner=1080) instead of
-                    // CSS pixels (inner=412) and render tiny/blank.
-                    view?.evaluateJavascript(
-                        "if(!document.querySelector('meta[name=viewport]')){" +
-                        "var m=document.createElement('meta');m.name='viewport';" +
-                        "m.content='width=device-width, initial-scale=1.0, viewport-fit=cover';" +
-                        "document.head.appendChild(m);}", null)
-                }
                 override fun onReceivedError(view: android.webkit.WebView?, request: android.webkit.WebResourceRequest?, error: android.webkit.WebResourceError?) {
                     android.util.Log.e("GameScreen", "load error ${error?.errorCode} ${error?.description} ${request?.url}")
                 }
@@ -102,10 +93,19 @@ fun GameScreen(game: Game, model: LibraryModel, updatesDir: File, host: GameBrid
             """.trimIndent()
             val updated = File(updatesDir, game.file)
             val bundled = try { context.assets.open("games/${game.file}").close(); true } catch (e: Exception) { false }
+            fun withViewport(html: String): String =
+                if (html.contains("name=\"viewport\"") || html.contains("name='viewport'")) html
+                else html.replaceFirst("<head>",
+                    "<head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\">")
             when (val src = model.loadSource(game, hasUpdatedCopy = updated.exists(), isBundled = bundled)) {
                 is LibraryModel.LoadSource.Remote -> loadUrl(src.url)
-                is LibraryModel.LoadSource.UpdatedCopy -> loadUrl("file://${updated.absolutePath}")
-                is LibraryModel.LoadSource.BundledAsset -> loadUrl("file:///android_asset/${src.assetPath}")
+                is LibraryModel.LoadSource.UpdatedCopy -> loadDataWithBaseURL(
+                    "file://${updated.parent}/", withViewport(updated.readText()),
+                    "text/html", "utf-8", null)
+                is LibraryModel.LoadSource.BundledAsset -> loadDataWithBaseURL(
+                    "file:///android_asset/games/",
+                    withViewport(context.assets.open(src.assetPath).bufferedReader().readText()),
+                    "text/html", "utf-8", null)
             }
             // Inject the bridge as early as WebView allows; games also work without it.
             evaluateJavascript(bridgeJs, null)
