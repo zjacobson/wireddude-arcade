@@ -46,7 +46,10 @@ class GameShellJsInterface(private val game: Game, private val host: GameBridgeH
 fun GameScreen(game: Game, model: LibraryModel, updatesDir: File, host: GameBridgeHost = NoOpGameBridgeHost) {
     AndroidView(modifier = Modifier.fillMaxSize(), factory = { context ->
         WebView(context).apply {
-            setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
+            // SOFTWARE layer: Compose AndroidView + hardware layer would not
+            // paint game canvases on the emulator (fullscreen moved to
+            // GameActivity for the same reason). Preview-only now.
+            setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null)
             setBackgroundColor(android.graphics.Color.BLACK)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
