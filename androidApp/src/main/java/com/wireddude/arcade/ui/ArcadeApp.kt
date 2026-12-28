@@ -1,5 +1,6 @@
 package com.wireddude.arcade.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -63,6 +64,9 @@ fun ArcadeApp(model: LibraryModel, store: StoreGateway, picksStore: PicksStore, 
 
     if (loading) { LoadingScreen(); return }
     if (playing != null) {
+        // System back returns to whichever tab launched the game
+        // (tab state is preserved while playing).
+        BackHandler { playing = null }
         Column(Modifier.fillMaxSize().background(Color.Black)) {
             TextButton(onClick = { playing = null }) { Text("← Library", color = Cyan) }
             GameScreen(game = playing!!, model = model, updatesDir = updatesDir)

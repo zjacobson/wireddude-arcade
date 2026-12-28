@@ -3,7 +3,9 @@ package com.wireddude.arcade.games
 import android.annotation.SuppressLint
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import com.wireddude.arcade.Game
 import com.wireddude.arcade.logic.LibraryModel
@@ -42,7 +44,7 @@ class GameShellJsInterface(private val game: Game, private val host: GameBridgeH
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun GameScreen(game: Game, model: LibraryModel, updatesDir: File, host: GameBridgeHost = NoOpGameBridgeHost) {
-    AndroidView(factory = { context ->
+    AndroidView(modifier = Modifier.fillMaxSize(), factory = { context ->
         WebView(context).apply {
             settings.javaScriptEnabled = true
             settings.allowFileAccess = true
