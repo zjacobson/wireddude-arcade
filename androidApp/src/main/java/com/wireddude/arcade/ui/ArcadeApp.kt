@@ -64,14 +64,18 @@ fun ArcadeApp(model: LibraryModel, store: StoreGateway, picksStore: PicksStore, 
 
     if (loading) { LoadingScreen(); return }
     if (playing != null) {
-        // System back returns to whichever tab launched the game
-        // (tab state is preserved while playing).
-        BackHandler { playing = null }
-        Column(Modifier.fillMaxSize().background(Color.Black)) {
-            TextButton(onClick = { playing = null }) { Text("← Library", color = Cyan) }
-            key(playing!!.slug + "-play") { GameScreen(game = playing!!, model = model, updatesDir = updatesDir) }
+        // Fullscreen play is a plain Activity + bare WebView (GameActivity):
+        // Compose AndroidView would not paint game canvases (proven by
+        // PrototypeActivity, 2026-12-27). Back returns to this tab.
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        androidx.compose.runtime.LaunchedEffect(playing) {
+            val g = playing!!
+            ctx.startActivity(android.content.Intent(ctx, com.wireddude.arcade.GameActivity::class.java).apply {
+                putExtra("file", g.file)
+                putExtra("remoteUrl", g.remoteUrl)
+            })
+            playing = null
         }
-        return
     }
 
     val playable = model.freeGames() + model.myGames()
