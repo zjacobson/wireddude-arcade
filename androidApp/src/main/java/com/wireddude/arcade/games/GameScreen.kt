@@ -65,6 +65,17 @@ fun GameScreen(game: Game, model: LibraryModel, updatesDir: File, host: GameBrid
                 }
                 override fun onPageFinished(view: android.webkit.WebView?, url: String?) {
                     android.util.Log.i("GameScreen", "loaded $url title=${view?.title}")
+                    // Games size their canvas from window dimensions at
+                    // load; if the WebView was still 0-height then, the
+                    // canvas stays blank. Nudge a resize once laid out.
+                    view?.postDelayed({
+                        view.evaluateJavascript(
+                            "window.dispatchEvent(new Event('resize'));" +
+                            "'inner='+window.innerWidth+'x'+window.innerHeight+" +
+                            "' canvas='+Array.from(document.querySelectorAll('canvas'))" +
+                            ".map(c=>c.width+'x'+c.height).join(',')",
+                        ) { result -> android.util.Log.i("GameScreen", "viewport $result") }
+                    }, 350)
                 }
             }
             addJavascriptInterface(GameShellJsInterface(game, host), "GameShellAndroid")
