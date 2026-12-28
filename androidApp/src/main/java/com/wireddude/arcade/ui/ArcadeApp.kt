@@ -91,7 +91,17 @@ fun ArcadeApp(model: LibraryModel, store: StoreGateway, picksStore: PicksStore, 
                         color = Color.White, fontSize = 18.sp)
                 }
                 Text("WiredDude Arcade", color = Color.White, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.width(64.dp))
+                val ctx2 = androidx.compose.ui.platform.LocalContext.current
+                var source by remember {
+                    mutableStateOf(ctx2.getSharedPreferences("arcade", android.content.Context.MODE_PRIVATE)
+                        .getString("gameSource", "upstream") ?: "upstream")
+                }
+                TextButton(onClick = {
+                    source = if (source == "upstream") "fork" else "upstream"
+                    ctx2.getSharedPreferences("arcade", android.content.Context.MODE_PRIVATE)
+                        .edit().putString("gameSource", source).apply()
+                    toast = "Source: $source"
+                }) { Text(if (source == "fork") "⑂ fork" else "⑂ upstream", color = Cyan, fontSize = 13.sp) }
             }
             Box(Modifier.weight(1f)) {
                 if (tab == 0) {

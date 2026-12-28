@@ -32,6 +32,26 @@ class GameActivity : Activity() {
         web.webViewClient = WebViewClient()
         web.setBackgroundColor(android.graphics.Color.BLACK)
         setContentView(web)
+        val source = getSharedPreferences("arcade", MODE_PRIVATE)
+            .getString("gameSource", "upstream") ?: "upstream"
+        if (source == "fork" && file.isNotEmpty()) {
+            // Dev tool parity with iOS: load the fork's phone-fixes copy.
+            Thread {
+                try {
+                    val html = java.net.URL(
+                        "https://raw.githubusercontent.com/zjacobson/ai-games/phone-fixes/$file")
+                        .readText()
+                    runOnUiThread {
+                        web.loadDataWithBaseURL(
+                            "https://raw.githubusercontent.com/zjacobson/ai-games/phone-fixes/",
+                            withViewport(html), "text/html", "utf-8", null)
+                    }
+                } catch (e: Exception) {
+                    runOnUiThread { if (remoteUrl != null) web.loadUrl(remoteUrl) }
+                }
+            }.start()
+            return
+        }
         val updated = File(File(filesDir, "updates"), file)
         when {
             updated.exists() -> web.loadDataWithBaseURL(
