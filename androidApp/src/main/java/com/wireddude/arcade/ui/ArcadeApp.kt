@@ -69,7 +69,7 @@ fun ArcadeApp(model: LibraryModel, store: StoreGateway, picksStore: PicksStore, 
         BackHandler { playing = null }
         Column(Modifier.fillMaxSize().background(Color.Black)) {
             TextButton(onClick = { playing = null }) { Text("← Library", color = Cyan) }
-            GameScreen(game = playing!!, model = model, updatesDir = updatesDir)
+            key(playing!!.slug + "-play") { GameScreen(game = playing!!, model = model, updatesDir = updatesDir) }
         }
         return
     }

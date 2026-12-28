@@ -46,6 +46,8 @@ class GameShellJsInterface(private val game: Game, private val host: GameBridgeH
 fun GameScreen(game: Game, model: LibraryModel, updatesDir: File, host: GameBridgeHost = NoOpGameBridgeHost) {
     AndroidView(modifier = Modifier.fillMaxSize(), factory = { context ->
         WebView(context).apply {
+            setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
+            setBackgroundColor(android.graphics.Color.BLACK)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
