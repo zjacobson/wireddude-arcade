@@ -42,6 +42,17 @@ Pick 10/20/All Access work with fake money in the simulator
 
 Step-by-step details, troubleshooting, and dev tools: **RUNNING.md**.
 
+## Run it on an Android emulator
+
+Prerequisites: Android Studio (includes SDK 35), JDK 17.
+
+```bash
+# 1. Android Studio > Device Manager > create a Pixel, API 35, press ▶
+./scripts/run-android.sh   # builds, installs, launches on the emulator
+```
+
+Full step-by-step (including the no-build APK option): **RUNNING.md**.
+
 ## How it works
 
 - **iOS**: SwiftUI shell (`GameShell/`) + WKWebView. Games load from
@@ -86,4 +97,4 @@ Step-by-step details, troubleshooting, and dev tools: **RUNNING.md**.
 | `KOTLIN.md` | Shared-core architecture decision |
 | `FIXES.md` | Per-game phone-compatibility ledger |
 | `OFFLINE_AUDIT.md` | Network audit of the catalog |
-| `scripts/setup.sh`, `scripts/run.sh` | One-time setup / open in Xcode |
+| `scripts/setup.sh`, `scripts/run.sh`, `scripts/run-android.sh` | Setup / iOS / Android launch |

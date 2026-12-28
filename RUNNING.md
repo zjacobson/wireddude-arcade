@@ -69,9 +69,36 @@ generation time. If the scheme changed on disk, quit and reopen Xcode.
 | Game preview cropped in CRT | Known per-game layout issue — see FIXES.md |
 | Gradle phase fails | JDK 17 required: `/usr/libexec/java_home -v 17`; script sandboxing must stay OFF in project.yml |
 
-## Android
+## Android emulator, step by step
 
-Open the repo root in Android Studio, run `androidApp`, or
-`./gradlew :androidApp:assembleDebug` (JDK 17, SDK 35).
-CI (`.github/workflows/android.yml`) runs shared tests, Android unit
-tests, and builds a debug APK on every push. Details: `ANDROID.md`.
+1. **Install prerequisites** (one time):
+   - Android Studio from https://developer.android.com/studio
+     (includes the Android SDK; first launch runs its setup wizard —
+     accept the defaults, SDK platform 35).
+   - JDK 17 (setup.sh installs Temurin 17 on a Mac).
+2. **Create an emulator** (one time): Android Studio → **Device
+   Manager** → **Create Device** → pick a Pixel → system image
+   **API 35** → Finish.
+3. **Start the emulator**: Device Manager → ▶ next to your device.
+   Wait for the Android home screen.
+4. **Build, install, launch:**
+   ```bash
+   ./scripts/run-android.sh
+   ```
+   It checks an emulator is running, builds + installs the debug APK
+   (`./gradlew :androidApp:installDebug`), and launches the app.
+5. **What you'll see:** the game library (free games + catalog).
+   Purchases use `FakeStoreGateway` — instant and free, no Play
+   Console needed. Picks persist in SharedPreferences.
+
+Alternatives:
+- **Android Studio GUI:** open the repo root, let Gradle sync, choose
+  the emulator in the top bar, press **Run (▶)** on `androidApp`.
+- **No local build:** download the debug APK from the latest green
+  GitHub Actions run (`.github/workflows/android.yml`) and drag it
+  onto the emulator window, or `adb install app-debug.apk`.
+- **Tests only:** `./gradlew :shared:jvmTest :androidApp:testDebugUnitTest`
+
+Note: the glam cabinet UI and Patches.json are iOS-only so far;
+Android runs the same catalog/picks logic on the shared Kotlin core.
+Details: `ANDROID.md`.
