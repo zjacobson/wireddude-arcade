@@ -72,7 +72,7 @@ fun ArcadeApp(model: LibraryModel, store: StoreGateway, picksStore: PicksStore, 
             val g = playing!!
             ctx.startActivity(android.content.Intent(ctx, com.wireddude.arcade.GameActivity::class.java).apply {
                 putExtra("file", g.file)
-                putExtra("remoteUrl", g.remoteUrl)
+                putExtra("remoteUrl", g.remoteURL)
             })
             playing = null
         }
