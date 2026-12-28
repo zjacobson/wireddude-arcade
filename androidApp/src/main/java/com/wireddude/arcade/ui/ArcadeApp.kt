@@ -242,7 +242,7 @@ private fun CabinetCarousel(games: List<Game>, model: LibraryModel, updatesDir: 
                             scaleX = s; scaleY = s
                             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f)
                         }) {
-                        key(game.slug) { GameScreen(game = game, model = model, updatesDir = updatesDir) }
+                        key(game.slug + "-preview") { GameScreen(game = game, model = model, updatesDir = updatesDir) }
                     }
                 }
             }
