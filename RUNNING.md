@@ -78,7 +78,7 @@ generation time. If the scheme changed on disk, quit and reopen Xcode.
    - JDK 17 (setup.sh installs Temurin 17 on a Mac).
 2. **Create an emulator** (one time): Android Studio → **Device
    Manager** → **Create Device** → pick a Pixel → system image
-   **API 35** → Finish.
+   **API 35 or newer** (the installer's default, e.g. API 37, is fine) → Finish.
 3. **Start the emulator**: Device Manager → ▶ next to your device.
    Wait for the Android home screen.
 4. **Build, install, launch:**

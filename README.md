@@ -44,10 +44,10 @@ Step-by-step details, troubleshooting, and dev tools: **RUNNING.md**.
 
 ## Run it on an Android emulator
 
-Prerequisites: Android Studio (includes SDK 35), JDK 17.
+Prerequisites: Android Studio (includes the SDK), JDK 17.
 
 ```bash
-# 1. Android Studio > Device Manager > create a Pixel, API 35, press ▶
+# 1. Android Studio > Device Manager > create a Pixel, API 35+, press ▶
 ./scripts/run-android.sh   # builds, installs, launches on the emulator
 ```
 
