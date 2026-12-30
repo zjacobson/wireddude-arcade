@@ -52,7 +52,8 @@ class GameActivity : Activity() {
             }.start()
             return
         }
-        val updated = File(File(filesDir, "updates"), file)
+        // Same folder MainActivity/UpdateChecker write to.
+        val updated = File(File(filesDir, "GameUpdates"), file)
         when {
             updated.exists() -> web.loadDataWithBaseURL(
                 "file://${updated.parent}/", withViewport(updated.readText()),

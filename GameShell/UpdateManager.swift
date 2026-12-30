@@ -35,7 +35,7 @@ final class UpdateManager: ObservableObject {
     }
     func checkForUpdates() async {
         guard let url = URL(string: GameSource.current.manifestURL),
-              let (data, _) = try? await URLSession.shared.data(from: url),
+              let data = await fetchOK(url),
               let manifest = try? JSONDecoder().decode([ManifestEntry].self, from: data) else { return }
         var stamps = UserDefaults.standard.dictionary(forKey: manifestKey) as? [String: Double] ?? [:]
         let knownFiles = Set(Catalog.current.allGames.map(\.file))
@@ -50,14 +50,25 @@ final class UpdateManager: ObservableObject {
             }
             // Known game: re-download if the site copy is newer than ours.
             if let prev = stamps[entry.name], prev >= entry.modified { continue }
+            // Only replace the working copy with a real 200 HTML response, so
+            // a 404/503 error page from the site can't overwrite a game.
             if let gameURL = URL(string: GameSource.current.baseURL + entry.name),
-               let (html, _) = try? await URLSession.shared.data(from: gameURL) {
+               let html = await fetchOK(gameURL),
+               let text = String(data: html.prefix(4096), encoding: .utf8)?.lowercased(),
+               text.contains("<html") || text.contains("<!doctype html") {
                 try? html.write(to: updatesDir.appendingPathComponent(entry.name), options: .atomic)
                 stamps[entry.name] = entry.modified
             }
         }
         UserDefaults.standard.set(stamps, forKey: manifestKey)
         discoveredGames = discovered
+    }
+    /// GET that returns the body only for HTTP 200 with a non-empty body.
+    private func fetchOK(_ url: URL) async -> Data? {
+        guard let (data, response) = try? await URLSession.shared.data(from: url),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              !data.isEmpty else { return nil }
+        return data
     }
     private struct ManifestEntry: Decodable { let name: String; let title: String; let size: Int; let modified: Double }
 }

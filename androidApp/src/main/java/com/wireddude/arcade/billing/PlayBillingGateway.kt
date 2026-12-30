@@ -23,7 +23,13 @@ import kotlin.coroutines.resume
  * Requires the products to exist in Play Console before it can sell; until
  * then FakeStoreGateway runs the prototype.
  */
-class PlayBillingGateway(private val activity: Activity) : StoreGateway {
+class PlayBillingGateway(
+    private val activity: Activity,
+    /** Catalog product IDs (iOS-style, e.g. com.wireddude.games.arcade.picks10).
+     *  Play returns its own short IDs; we map them back so PickRules, which
+     *  checks catalog IDs, actually sees what the user owns. */
+    private val catalogProductIds: List<String>,
+) : StoreGateway {
     private val client: BillingClient = BillingClient.newBuilder(activity)
         .setListener { _, purchases -> purchases?.forEach { handle(it) } }
         .enablePendingPurchases()
@@ -43,7 +49,11 @@ class PlayBillingGateway(private val activity: Activity) : StoreGateway {
         if (!connect()) return emptySet()
         val result = client.queryPurchasesAsync(QueryPurchasesParams.newBuilder()
             .setProductType(BillingClient.ProductType.INAPP).build())
-        return result.purchasesList.map { it.products }.flatten().toSet()
+        return result.purchasesList
+            .filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
+            .flatMap { it.products }
+            .mapNotNull { playId -> catalogIdForPlay(playId) }
+            .toSet()
     }
 
     override suspend fun purchase(product: ProductDef): PurchaseOutcome {
@@ -75,4 +85,8 @@ class PlayBillingGateway(private val activity: Activity) : StoreGateway {
     /** Play product IDs cannot reuse the iOS bundle-style IDs verbatim in
      *  Play Console naming rules everywhere, so we keep one mapping table. */
     private fun productIdForPlay(iosStyleId: String): String = iosStyleId.substringAfterLast('.')
+
+    /** Reverse of productIdForPlay. Unknown Play IDs are dropped. */
+    private fun catalogIdForPlay(playId: String): String? =
+        catalogProductIds.firstOrNull { productIdForPlay(it) == playId }
 }

@@ -35,6 +35,47 @@
 No Apple Developer Program membership is needed for any of this.
 A free personal team also runs it on your own iPhone (7-day expiry).
 
+## Install on your own iPhone (free Apple ID, USB cable)
+
+No paid Apple Developer Program membership needed. Builds signed with a
+free personal team expire after 7 days; just press Run again to refresh.
+
+1. Do steps 1 and 2 above (`./scripts/setup.sh`).
+2. Xcode → **Settings → Accounts** → **+** → add your Apple ID.
+3. `project.yml` hard-codes the author's team and bundle ID, and
+   `xcodegen` regenerates the project on every pull, so set these in
+   `project.yml` locally rather than in Xcode:
+   - `DEVELOPMENT_TEAM:` your personal team ID (Xcode → Settings →
+     Accounts → your Apple ID → Personal Team shows it).
+   - `PRODUCT_BUNDLE_IDENTIFIER:` something unique to you, e.g.
+     `com.yourname.arcade`. Bundle IDs are global, and the default one
+     is already registered to the author's team.
+   - `Debug: { CODE_SIGN_ENTITLEMENTS: ... }`: remove that line (or point
+     it at an empty entitlements file). Free personal teams can't sign
+     the iCloud and Game Center entitlements, so leaderboards and iCloud
+     pick sync are off on this build.
+   Then run `xcodegen generate`. To keep these edits out of commits:
+   `git update-index --skip-worktree project.yml`.
+4. iPhone: connect by cable, tap **Trust** on the phone, then enable
+   **Settings → Privacy & Security → Developer Mode** (restarts the phone).
+5. Xcode: scheme **GameShell**, destination = your iPhone, **Run (⌘R)**.
+6. First launch only: iPhone → **Settings → General → VPN & Device
+   Management** → your Apple ID → **Trust**. Then open the app.
+
+Notes: free teams are limited to 3 sideloaded apps per device. In-app
+purchases use the attached `Games.storekit` test config only when
+launched from Xcode.
+
+### Over the air (no cable)
+
+Not possible with a free account. Wireless installs need the paid
+Apple Developer Program ($99/yr), via **TestFlight** (best: invite
+testers by email, builds last 90 days) or an **Ad Hoc** build
+distributed from a page with an `itms-services://` manifest link
+(each device's UDID must be registered first). `fastlane ios ship_all`
+in `publish.yml` already targets TestFlight once an App Store Connect
+key is added as repo secrets.
+
 ## Day-to-day iteration
 
 ```bash

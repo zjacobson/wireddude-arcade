@@ -72,6 +72,8 @@ struct ContentView: View {
                 }
             }
             .toolbar {
+                #if DEBUG
+                // Dev tool: game source switcher. Compiled out of Release builds.
                 Menu {
                     ForEach(GameSource.allCases, id: \.self) { source in
                         Button {
@@ -85,6 +87,7 @@ struct ContentView: View {
                         }
                     }
                 } label: { Image(systemName: "server.rack") }
+                #endif
                 Button("Restore") { Task { await store.restore() } }
                 Button("🏆") { GameCenterManager.shared.showLeaderboard() }
             }
